@@ -7,6 +7,9 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = document.getElementById('stage');
 const body = document.body;
 
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.scrollTo(0, 0);
+
 /* ---------- loader ---------- */
 const loader = document.getElementById('loader');
 const loadNum = document.getElementById('loadNum');
@@ -273,10 +276,11 @@ async function boot() {
     stage,
     projects: PROJECTS,
     snap(value) {
-      window.scrollTo(0, value * maxScroll());
+      window.scrollTo({ top: value * maxScroll(), behavior: 'instant' });
       targetP = value;
       p = value;
       syncScreens(p);
+      lastP = p;
     },
     get p() { return p; },
   };
