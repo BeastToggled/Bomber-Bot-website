@@ -1,4 +1,4 @@
-﻿import * as THREE from '../vendor/three.module.js?v=22.3';
+﻿import * as THREE from '../vendor/three.module.js?v=22.4';
 
 /* Procedural flowers, petal rain and pollen — all canvas textures, no assets. */
 

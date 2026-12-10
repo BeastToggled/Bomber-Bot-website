@@ -147,6 +147,7 @@ export const COPY = {
   contactTitle: 'Ready to run\nthe stack?',
   repo: 'https://github.com/BeastToggled/Bomber-Bot-website',
   links: [
+    { label: 'Discord', href: 'https://discord.gg/Y7YBphArB' },
     { label: 'The website', href: 'https://beasttoggled.dpdns.org' },
     { label: 'Download', href: 'downloads/BomberBot.Self.zip' },
     { label: 'Full command list', href: '#commands' },

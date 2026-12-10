@@ -3,14 +3,20 @@
   position: fixed;
   top: 0; left: 0; right: 0;
   z-index: 20;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
   padding: var(--pad);
   pointer-events: none;
 }
 .site-head > * { pointer-events: auto; }
+.head-tools {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 22px;
+}
 
 .brand {
   display: flex;
@@ -63,6 +69,27 @@
   transition: color 0.3s;
 }
 .sound:hover { color: var(--ink); }
+
+.discord {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--dim);
+  transition: color 0.3s;
+}
+.discord:hover { color: var(--ink); }
+.discord svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.45s var(--ease);
+}
+.discord:hover svg { transform: translateY(-1px) scale(1.08); }
+.discord-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
 .sound-label {
   font-family: var(--mono);
   font-size: 10px;
@@ -274,5 +301,9 @@
   .filter.is-on { border-color: rgba(255, 255, 255, 0.5); background: rgba(255, 255, 255, 0.1); }
   .ask { margin-top: 10px; padding: 9px 14px; }
   .work-tip { display: none; }
-  .sound-label { display: none; }
+  .sound-label, .discord-label { display: none; }
+  .head-tools { gap: 14px; }
+  .pill { padding: 11px 18px; }
+  .pill a { font-size: 10px; letter-spacing: 0.14em; }
+  .pill-rule { width: 20px; margin: 0 13px; }
 }

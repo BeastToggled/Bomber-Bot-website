@@ -1,8 +1,8 @@
-﻿import { COMMANDS, CATEGORIES } from './data.js?v=22.3';
-import { createStage } from './scene.js?v=22.3';
-import { toggleAudio } from './audio.js?v=22.3';
-import { drawArt, roundRect } from './art.js?v=22.3';
-import { syncVersion } from './version.js?v=22.3';
+﻿import { COMMANDS, CATEGORIES } from './data.js?v=22.4';
+import { createStage } from './scene.js?v=22.4';
+import { toggleAudio } from './audio.js?v=22.4';
+import { drawArt, roundRect } from './art.js?v=22.4';
+import { syncVersion } from './version.js?v=22.4';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = document.getElementById('stage');
