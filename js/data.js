@@ -1,4 +1,4 @@
-/* BomberBot v22 command data — generated from commands/help.py. */
+/* BomberBot v22.1 command data — generated from commands/help.py. */
 
 export const CATEGORIES = [
   { name: "Games & Fun", icon: "🎮", color: "#f2b950", deep: "#2a1b06", count: 6 },
@@ -148,6 +148,7 @@ export const COPY = {
   repo: 'https://github.com/BeastToggled/Bomber-Bot-website',
   links: [
     { label: 'The website', href: 'https://beasttoggled.dpdns.org' },
+    { label: 'Download v22.1', href: 'downloads/BomberBot.v22.1.Self.zip' },
     { label: 'Full command list', href: '#commands' },
     { label: 'GitHub', href: 'https://github.com/BeastToggled/Bomber-Bot-website' },
   ],

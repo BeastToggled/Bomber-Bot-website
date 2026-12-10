@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>BomberBot — Command Spine / v22</title>
-  <meta name="description" content="Ninety-plus commands across fifteen categories, strung along one rotating spine." />
+  <title>BomberBot — Command Spine / v22.1</title>
+  <meta name="description" content="Ninety-plus commands across fifteen categories, strung along one rotating spine. Download the latest BomberBot self-bot." />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -46,7 +46,7 @@
     <nav class="pill" aria-label="Primary">
       <a href="#commands" data-goto="work">Commands</a>
       <span class="pill-rule" aria-hidden="true"></span>
-      <a href="#start" data-goto="contact">Start</a>
+      <a href="#download" data-goto="download">Download</a>
     </nav>
 
     <button class="sound" id="sound" aria-pressed="false">
@@ -57,12 +57,24 @@
 
   <main>
     <section class="screen intro is-on" data-at="intro" aria-label="Introduction">
-      <div class="intro-mark mono">BomberBot <span>v22</span></div>
-      <p class="mono scroll-hint"><span class="dot"></span>Scroll the spine</p>
+      <div class="intro-mark mono">BomberBot <span>v22.1</span></div>
+      <div class="intro-foot">
+        <p class="mono scroll-hint"><span class="dot"></span>Scroll the spine</p>
+        <span class="intro-foot-rule" aria-hidden="true"></span>
+        <a class="intro-dl" href="#download" data-goto="download">
+          <span class="mono intro-dl-label">Download <span>v22.1</span></span>
+          <span class="intro-dl-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v11" />
+              <path d="m7 11.5 5 5 5-5" />
+            </svg>
+          </span>
+        </a>
+      </div>
     </section>
 
     <section class="screen statement" data-at="statement" aria-label="About">
-      <p class="mono eyebrow">Discord self-bot suite — v22</p>
+      <p class="mono eyebrow">Discord self-bot suite — v22.1</p>
       <h1>Ninety<br />Commands.<br />One Spine.</h1>
       <p class="body">
         Presence spoofing, media generation, server tooling and a hundred small
@@ -72,7 +84,7 @@
       <div class="statement-foot mono">
         <span>15 categories</span>
         <span>93 commands</span>
-        <span>v22</span>
+        <span>v22.1</span>
       </div>
     </section>
 
@@ -94,17 +106,35 @@
       <p class="mono work-tip">Click a card to inspect the command</p>
     </section>
 
-    <section class="screen contact" data-at="contact" aria-label="Get started">
+    <section class="screen contact" data-at="contact" id="download" aria-label="Download">
       <div class="contact-top">
         <p class="mono eyebrow">Take it for a spin</p>
         <h2>Ready to run<br />the stack?</h2>
-        <a class="mail" href="https://github.com/BeastToggled/Bomber-Bot-website" target="_blank" rel="noreferrer">github.com/BeastToggled<span aria-hidden="true">↗</span></a>
+        <a class="dl js-download" id="dl" href="downloads/BomberBot.v22.1.Self.zip" download="BomberBot.v22.1.Self.zip" aria-label="Download BomberBot v22.1 self-bot (zip, 92 kilobytes)">
+          <span class="dl-icon" aria-hidden="true">
+            <svg class="dl-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3.5v11.5" />
+              <path d="m6.8 10.2 5.2 5.2 5.2-5.2" />
+              <path d="M5 20h14" />
+            </svg>
+            <svg class="dl-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m5 12.5 4.4 4.4L19 6.5" />
+            </svg>
+          </span>
+          <span class="dl-copy">
+            <span class="mono dl-kicker">Self-bot build · <span>v22.1</span></span>
+            <strong class="dl-title">Download BomberBot</strong>
+          </span>
+          <span class="mono dl-meta">.ZIP<br />92 KB</span>
+        </a>
+        <p class="mono dl-note">Extract · run <span>python main.py</span> · Python 3.10+</p>
+        <span class="sr-only" id="dlStatus" role="status" aria-live="polite"></span>
       </div>
 
       <div class="contact-grid">
         <div class="contact-block">
           <span class="mono label">The bot</span>
-          <p>BomberBot v22<br />Self-bot suite</p>
+          <p>BomberBot v22.1<br />Self-bot suite</p>
         </div>
         <div class="contact-block">
           <span class="mono label">Explore</span>
@@ -149,7 +179,7 @@
   </div>
 
   <div class="meta-bar mono" aria-hidden="true">
-    <span>BOMBERBOT — V22</span>
+    <span>BOMBERBOT — V22.1</span>
     <span id="clock">--:--:--</span>
   </div>
 

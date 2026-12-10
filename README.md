@@ -1,9 +1,12 @@
 # BomberBot — Command Spine
 
-A dark WebGL microsite for the BomberBot v22 self-bot suite. Ninety-three
+A dark WebGL microsite for the BomberBot v22.1 self-bot suite. Ninety-three
 commands across fifteen categories are strung along a rotating floral spine;
 scrolling turns the helix so each card swings to the front. All artwork is
 generated procedurally in the browser.
+
+The hero and the nav both jump to the download finale, which serves the latest
+self-bot build from `downloads/` as a zip.
 
 ## Run
 
@@ -22,8 +25,8 @@ Then open <http://localhost:8080>.
 index.html
 css/base.css        reset, fonts, loader, cursor, progress
 css/ui.css          header, nav pill, filter panel, command modal
-css/sections.css    hero, statement, work HUD, contact finale
-js/main.js          boot, scroll mapping, screen states, UI wiring
+css/sections.css    hero, statement, work HUD, download/contact finale
+js/main.js          boot, scroll mapping, scroll tween, download, UI wiring
 js/scene.js         renderer, camera, bokeh shader, spine rail, stage
 js/cards.js         helix card placement, glow, hover/pass-through animation
 js/flora.js         procedural flowers, hero bloom, petals, pollen
@@ -32,21 +35,33 @@ js/data.js          commands, categories, contact copy (from commands/help.py)
 js/audio.js         generative ambient pad (WebAudio, off by default)
 vendor/three.module.js
 assets/fonts/       Archivo (display) + JetBrains Mono (labels)
+downloads/          BomberBot.v22.1.Self.zip (the shipped build)
 ```
 
 ## How it works
 
 - The page scrolls a tall spacer. Progress `p` (0–1) is split into four
-  screens: intro, statement, work, contact.
+  screens: intro, statement, work, contact/download.
 - During the work range the camera holds while the spine group rotates by one
   card every `STEP` radians and slides up by `SPACING`, forming a helix. Cards
   fade in as they face the camera and the active row.
 - Cards use baked canvas textures: procedural art plus slash command,
   category, description and index. Hover raycasting lifts a card and shows the
-  inspect cursor; clicking opens the command modal.
+  inspect cursor; clicking the canvas opens the command modal.
 - Filters set a per-card match flag; non-matching cards dim to 10%.
+- `data-goto` links run an eased scroll flight to the hero, work or download
+  screen. Clicking the download CTA starts the zip download and swaps the
+  arrow for a check.
 - `window.__site.snap(p)` jumps to a scroll position for testing, and
   `window.__site.stage` exposes the Three.js objects.
+
+## Shipping a new build
+
+1. Replace `website/downloads/BomberBot.v22.1.Self.zip` with the new zip.
+2. Bump the version everywhere: `index.html` (title, intro mark, statement,
+   download copy, meta bar), `js/main.js` modal tag, `js/data.js` comment.
+3. Commit and push; GitHub Pages serves the new file at
+   `downloads/BomberBot.v22.1.Self.zip`.
 
 ## Editing
 

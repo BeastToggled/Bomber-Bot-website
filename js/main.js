@@ -78,7 +78,7 @@ function openModal(index) {
   modalClient.textContent = category.icon + '  ' + category.name;
   modalTitle.textContent = '/' + cmd.c;
   modalDesc.textContent = cmd.d;
-  modalTags.textContent = `${String(index + 1).padStart(2, '0')} / ${stage.commands.length} — BomberBot v22`;
+  modalTags.textContent = `${String(index + 1).padStart(2, '0')} / ${stage.commands.length} — BomberBot v22.1`;
 
   const g = modalArt.getContext('2d');
   g.save();
@@ -118,18 +118,58 @@ soundBtn.addEventListener('click', () => {
 function maxScroll() {
   return Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
 }
-function scrollToP(value) {
-  window.scrollTo({ top: Math.max(0, Math.min(1, value)) * maxScroll(), behavior: reduced ? 'auto' : 'smooth' });
+
+let scrollAnim = null;
+function stopScrollAnim() {
+  if (scrollAnim) cancelAnimationFrame(scrollAnim);
+  scrollAnim = null;
 }
+
+function scrollToP(value) {
+  const target = Math.max(0, Math.min(1, value)) * maxScroll();
+  if (reduced) {
+    window.scrollTo(0, target);
+    return;
+  }
+  stopScrollAnim();
+  const start = window.scrollY;
+  const dist = target - start;
+  if (Math.abs(dist) < 3) return;
+  const duration = Math.min(2400, Math.max(850, Math.abs(dist) * 0.45));
+  const t0 = performance.now();
+  const ease = (t) => (t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2);
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / duration);
+    window.scrollTo(0, start + dist * ease(k));
+    scrollAnim = k < 1 ? requestAnimationFrame(step) : null;
+  };
+  scrollAnim = requestAnimationFrame(step);
+}
+
+window.addEventListener('wheel', stopScrollAnim, { passive: true });
+window.addEventListener('touchstart', stopScrollAnim, { passive: true });
+window.addEventListener('pointerdown', stopScrollAnim, { passive: true });
+window.addEventListener('keydown', (e) => {
+  if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) stopScrollAnim();
+});
 
 document.querySelectorAll('[data-goto]').forEach((el) => {
   el.addEventListener('click', (e) => {
     e.preventDefault();
     const where = el.dataset.goto;
-    scrollToP(where === 'top' ? 0 : where === 'work' ? 0.33 : 0.995);
+    scrollToP(where === 'top' ? 0 : where === 'work' ? 0.33 : 1);
   });
 });
 document.getElementById('toTop').addEventListener('click', () => scrollToP(0));
+
+/* ---------- download ---------- */
+const dl = document.getElementById('dl');
+const dlStatus = document.getElementById('dlStatus');
+dl?.addEventListener('click', () => {
+  dl.classList.add('is-done');
+  if (dlStatus) dlStatus.textContent = 'Download started — check your downloads folder.';
+  setTimeout(() => dl.classList.remove('is-done'), 2800);
+});
 
 /* ---------- filters ---------- */
 let activeCat = null;
@@ -245,18 +285,27 @@ async function boot() {
 
   let pointerHover = -1;
 
-  window.addEventListener('click', () => {
-    if (pointerHover >= 0 && modal.hidden) openModal(pointerHover);
+  window.addEventListener('click', (e) => {
+    if (pointerHover >= 0 && modal.hidden && e.target === canvas) openModal(pointerHover);
   });
 
   const clockStart = performance.now();
+  let lastFrame = 0;
   const WORK_IN = 0.252;
   const WORK_OUT = 0.865;
   const ramp = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a)));
 
   function frame(now) {
     const time = (now - clockStart) / 1000;
-    p = reduced ? targetP : p + (targetP - p) * 0.09;
+    const dt = lastFrame ? Math.min(0.5, (now - lastFrame) / 1000) : 0.016;
+    lastFrame = now;
+
+    // Read scroll directly each frame so programmatic scrolls stay in sync
+    // even when the browser coalesces scroll events.
+    targetP = Math.max(0, Math.min(1, window.scrollY / maxScroll()));
+    const easeK = reduced ? 1 : 1 - Math.exp(-dt * 8);
+    p += (targetP - p) * easeK;
+    if (Math.abs(targetP - p) < 0.0004) p = targetP;
 
     const q = Math.min(1, ramp(p, WORK_IN, WORK_OUT));
     const gate = ramp(p, 0.226, 0.262) * (1 - ramp(p, 0.846, 0.876));
