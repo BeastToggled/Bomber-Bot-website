@@ -291,14 +291,13 @@ body.is-ready .intro-foot { opacity: 1; transform: none; }
 
 .contact-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  max-width: 760px;
+  max-width: 560px;
   margin-top: 2vh;
 }
 .contact-block .label { display: block; margin-bottom: 12px; font-size: 9px; color: var(--faint); }
 .contact-block p { font-size: 14px; line-height: 1.7; color: rgba(244, 244, 244, 0.78); font-weight: 300; }
-.contact-block .small { font-size: 10px; line-height: 2; color: var(--dim); text-transform: uppercase; letter-spacing: 0.1em; }
 .links { display: flex; flex-direction: column; gap: 6px; }
 .links a { display: inline-flex; gap: 6px; width: fit-content; transition: opacity 0.3s; }
 .links a span { font-size: 0.8em; opacity: 0.5; }
@@ -342,7 +341,6 @@ body.is-contact .meta-bar, body.is-contact .progress { opacity: 0; transition: o
 @media (max-width: 900px) {
   .statement h1 { font-size: clamp(46px, 11.5vw, 96px); }
   .contact-grid { grid-template-columns: 1fr 1fr; }
-  .contact-block:last-child { display: none; }
   .end-foot { flex-wrap: wrap; }
   .dl { padding: 8px 20px 8px 8px; }
 }
