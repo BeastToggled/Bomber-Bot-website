@@ -1,201 +1,161 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>BOMBER BOT — Command Spine / v22</title>
-  <meta name="description" content="BomberBot v22 — a Discord self-bot suite. Scroll the command spine or open the full index." />
-  <meta name="theme-color" content="#05060a" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Active Theory · Creative Digital Experiences</title>
+  <meta name="description" content="Founded in 2012. We blend story, art & technology as an in-house team of passionate makers." />
+  <meta name="theme-color" content="#000000" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/jbmono.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/ui.css" />
+  <link rel="stylesheet" href="css/sections.css" />
 </head>
 <body>
-  <div class="bg" aria-hidden="true"></div>
-  <canvas id="scene" aria-hidden="true"></canvas>
-  <div class="grain" aria-hidden="true"></div>
-  <div class="scrim top" aria-hidden="true"></div>
-  <div class="scrim bottom" aria-hidden="true"></div>
+  <div class="loader" id="loader">
+    <svg class="loader-mark" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="1" opacity=".5"/>
+      <circle cx="60" cy="60" r="30" fill="none" stroke="currentColor" stroke-width="1"/>
+      <path d="M60 30 86 45v30L60 90 34 75V45Z" fill="none" stroke="currentColor" stroke-width="1"/>
+      <path d="M58 51 74 60l-3 9-22-2-5-3v-8l10-5Z" fill="currentColor" opacity=".85"/>
+    </svg>
+    <div class="loader-count"><span id="loadNum">00</span></div>
+    <div class="loader-line"><span id="loadBar"></span></div>
+  </div>
 
-  <!-- ───────────────────────── header ───────────────────────── -->
-  <header class="hud-top">
-    <a class="brand" href="#" data-action="top" aria-label="BomberBot home">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-        <circle cx="16" cy="19" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/>
-        <path d="M13 10c0-2 1.4-4 3-4s3 2 3 4" fill="none" stroke="currentColor" stroke-width="1.6"/>
-        <path d="M21 9l4-4M23.6 9.4l3.4-1.6M21.4 6.6l1.4-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-        <circle cx="13" cy="17" r="1.2" fill="currentColor"/>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-label">View</span></div>
+
+  <header class="site-head">
+    <a class="brand" href="#" data-goto="top" aria-label="Active Theory, back to top">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M60 30 86 45v30L60 90 34 75V45Z" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M58 51 74 60l-3 9-22-2-5-3v-8l10-5Z" fill="currentColor"/>
       </svg>
-      <span class="brand-word">BOMBER<span class="thin">BOT</span></span>
-      <span class="brand-ver">v22</span>
+      <span>Active Theory</span>
     </a>
 
-    <div class="hud-right">
-      <nav class="hud-nav" aria-label="Primary">
-        <button data-action="index">Index</button>
-        <button data-action="stats">System</button>
-        <button data-action="about">About</button>
-      </nav>
+    <nav class="pill" aria-label="Primary">
+      <a href="#work" data-goto="work">Work</a>
+      <span class="pill-rule" aria-hidden="true"></span>
+      <a href="#contact" data-goto="contact">Contact</a>
+    </nav>
 
-      <div class="hud-status">
-        <span class="pulse"></span>
-        <span>online</span>
-        <span class="sep">/</span>
-        <span id="clock">--:--:--</span>
-      </div>
-    </div>
+    <button class="sound" id="sound" aria-pressed="false">
+      <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="sound-label">Sound off</span>
+    </button>
   </header>
 
-  <!-- ───────────────────────── hero ───────────────────────── -->
-  <section class="hero" id="hero" aria-label="Intro">
-    <div class="hero-side" aria-hidden="true">
-      <span>SELFBOT / AUTOMATION</span>
-      <span class="rule"></span>
-      <span>53.3498° N — 6.2603° W</span>
-    </div>
+  <main>
+    <section class="screen intro is-on" data-at="intro" aria-label="Introduction">
+      <p class="mono scroll-hint"><span class="dot"></span>Scroll down</p>
+    </section>
 
-    <p class="eyebrow hero-eyebrow"><span class="dot"></span> Discord self-bot suite — build v22</p>
-
-    <h1 class="hero-title">
-      <span class="line solid">BOMBER</span>
-      <span class="line outline">BOT</span>
-    </h1>
-
-    <div class="hero-foot">
-      <p class="hero-copy">
-        Ninety-plus commands. Fifteen categories. One spine.<br />
-        Scroll to travel the stack, or open the index.
+    <section class="screen statement" data-at="statement" aria-label="Studio">
+      <p class="mono eyebrow">Creative digital studio</p>
+      <h1>Creative<br />Digital<br />Experiences</h1>
+      <p class="body">
+        Founded in 2012. We blend story, art &amp; technology as an in-house team of
+        passionate makers. Our industry-leading web toolset consistently delivers
+        award-winning work through quality &amp; performance.
       </p>
-      <button class="cta" data-action="enter">
-        <span>Enter the spine</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-      </button>
-    </div>
-
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker-track">
-        <span>SELFBOT CONTROL</span><span>·</span><span>IMAGE GENERATION</span><span>·</span><span>VOICE LAG</span><span>·</span><span>SNIPER</span><span>·</span><span>CLOUD STORAGE</span><span>·</span><span>VALORANT</span><span>·</span>
-        <span>SELFBOT CONTROL</span><span>·</span><span>IMAGE GENERATION</span><span>·</span><span>VOICE LAG</span><span>·</span><span>SNIPER</span><span>·</span><span>CLOUD STORAGE</span><span>·</span><span>VALORANT</span><span>·</span>
+      <div class="statement-foot mono">
+        <span>Los Angeles — Amsterdam</span>
+        <span>Est. 2012</span>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ─────────────────────── spine readout ─────────────────────── -->
-  <aside class="spine-hud" id="spineHud" aria-live="polite">
-    <div class="meta-row">
-      <span class="meta-index" id="cmdIndex">01 / 24</span>
-      <span class="meta-cat" id="cmdCat">Selfbot Control</span>
-    </div>
-    <h2 class="meta-name" id="cmdName">/presence</h2>
-    <p class="meta-desc" id="cmdDesc">Spoof any of 25,000+ games. Rich presence, premade presets, full control.</p>
-    <div class="meta-bar"><span id="cmdBar"></span></div>
-  </aside>
-
-  <div class="rail" aria-hidden="true">
-    <span class="rail-label">00</span>
-    <div class="rail-line"><span class="rail-fill" id="railFill"></span></div>
-    <span class="rail-label">end</span>
-  </div>
-
-  <div class="scroll-hint" aria-hidden="true">
-    <span>scroll</span>
-    <span class="hint-line"></span>
-  </div>
-
-  <!-- ───────────────────────── outro ───────────────────────── -->
-  <section class="outro" id="outro">
-    <div class="outro-inner">
-      <p class="eyebrow"><span class="dot"></span> End of spine</p>
-      <h2 class="outro-title">ALL SIGNAL.<br /><span class="outline">NO NOISE.</span></h2>
-      <p class="outro-copy">
-        BomberBot v22 runs the full stack — selfbot control, media, search,
-        voice, finance and a small armory of party tricks.
-      </p>
-      <div class="stats">
-        <div class="stat"><span class="stat-num" id="statCommands">00</span><span class="stat-label">Commands</span></div>
-        <div class="stat"><span class="stat-num" id="statGroups">00</span><span class="stat-label">Categories</span></div>
-        <div class="stat"><span class="stat-num">22</span><span class="stat-label">Build</span></div>
+    <section class="screen work" data-at="work" aria-label="Selected work">
+      <div class="work-head">
+        <span class="mono">Selected work</span>
+        <span class="mono work-count">14 projects — 2016 / 2026</span>
       </div>
-      <div class="outro-actions">
-        <button class="cta solid-cta" data-action="index"><span>Open full index</span><span class="arrow">→</span></button>
-        <button class="ghost-btn" data-action="top">Back to top ↑</button>
-      </div>
-    </div>
 
-    <div class="outro-logo">
-      <p class="fine">BOMBERBOT IS A SELF-BOT SUITE. USE IT ON ACCOUNTS AND SERVERS YOU CONTROL.</p>
-      <div class="logo-rule" aria-hidden="true"><span></span><em>SELFBOT SUITE</em><span></span></div>
-      <div class="logo-word" aria-hidden="true">
-        <span class="fill">BOMBER</span><span class="outline-soft">BOT</span>
-      </div>
-      <div class="logo-meta" aria-hidden="true">
-        <span>V22</span>
-        <i></i>
-        <span>93 COMMANDS</span>
-        <i></i>
-        <span>15 CATEGORIES</span>
-        <i></i>
-        <span>BUILT FOR DISCORD</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ───────────────────────── loader ───────────────────────── -->
-  <div class="loader" id="loader">
-    <div class="loader-center">
-      <div class="loader-mark">B<span class="outline">B</span></div>
-      <p class="loader-sub">Initializing command spine</p>
-      <div class="loader-bar"><span id="loaderFill"></span></div>
-    </div>
-    <div class="loader-meta">
-      <span>BOMBERBOT / V22</span>
-      <span id="loaderPct">0%</span>
-    </div>
-  </div>
-
-  <!-- ───────────────────────── index overlay ───────────────────────── -->
-  <div class="index-overlay" id="indexOverlay" role="dialog" aria-modal="true" aria-label="Command index" hidden>
-    <div class="index-shell">
-      <header class="index-head">
-        <div>
-          <p class="eyebrow">BomberBot / v22</p>
-          <h2>Command index</h2>
+      <div class="filters">
+        <p class="mono">What are you looking for?</p>
+        <div class="filter-list" role="group" aria-label="Filter work">
+          <button class="filter" data-cat="Games"><span aria-hidden="true">→</span> Games</button>
+          <button class="filter" data-cat="Multiplayer"><span aria-hidden="true">→</span> Multiplayer</button>
+          <button class="filter" data-cat="XR / VR / AI"><span aria-hidden="true">→</span> XR / VR / AI</button>
+          <button class="filter" data-cat="Installations"><span aria-hidden="true">→</span> Installations</button>
+          <button class="filter" data-cat="Websites"><span aria-hidden="true">→</span> Websites</button>
         </div>
-        <button class="close-btn" data-action="close-index" aria-label="Close index">ESC <span>✕</span></button>
-      </header>
-
-      <div class="index-tools">
-        <input id="indexSearch" type="text" placeholder="Filter commands…" autocomplete="off" spellcheck="false" aria-label="Filter commands" />
-        <span class="index-count" id="indexCount">0 results</span>
+        <label class="ask">
+          <span class="sr-only">Filter work by keyword</span>
+          <input id="ask" type="text" placeholder="Ask me anything…" autocomplete="off" maxlength="40" />
+        </label>
       </div>
 
-      <div class="index-scroll">
-        <div class="index-grid" id="indexGrid"></div>
+      <p class="mono work-tip">Click a card to open the project</p>
+    </section>
+
+    <section class="screen contact" data-at="contact" aria-label="Contact">
+      <div class="contact-top">
+        <p class="mono eyebrow">Start a conversation</p>
+        <h2>Have a project<br />in mind?</h2>
+        <a class="mail" href="mailto:hello@activetheory.net">hello@activetheory.net<span aria-hidden="true">↗</span></a>
       </div>
 
-      <footer class="index-foot">
-        <span>Click a cyan-marked command to fly to its spine node</span>
-        <span id="indexTotal"></span>
+      <div class="contact-grid">
+        <div class="contact-block">
+          <span class="mono label">Offices</span>
+          <p>Los Angeles<br />Amsterdam</p>
+        </div>
+        <div class="contact-block">
+          <span class="mono label">Follow</span>
+          <p class="links">
+            <a href="https://www.instagram.com/activetheory" target="_blank" rel="noreferrer">Instagram<span aria-hidden="true">↗</span></a>
+            <a href="https://www.linkedin.com/company/active-theory/" target="_blank" rel="noreferrer">LinkedIn<span aria-hidden="true">↗</span></a>
+            <a href="https://twitter.com/active_theory" target="_blank" rel="noreferrer">X<span aria-hidden="true">↗</span></a>
+            <a href="https://mailchi.mp/activetheory/newsletter" target="_blank" rel="noreferrer">Newsletter<span aria-hidden="true">↗</span></a>
+          </p>
+        </div>
+        <div class="contact-block">
+          <span class="mono label">Say hello</span>
+          <p class="mono small">New business<br />Careers<br />Press</p>
+        </div>
+      </div>
+
+      <div class="end-mark" aria-hidden="true">
+        <span class="fill">Active</span><span class="outline">Theory</span>
+      </div>
+
+      <footer class="end-foot mono">
+        <span>© 2026 Active Theory</span>
+        <a href="https://www.notion.so/Active-Theory-Privacy-Notice-dc343e6976e24c5e866be0ee64bf99eb" target="_blank" rel="noreferrer">Privacy notice</a>
+        <button class="to-top" id="toTop">Back to top ↑</button>
       </footer>
+    </section>
+  </main>
+
+  <div class="scroll-space" aria-hidden="true"></div>
+
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Close project">✕</button>
+      <div class="modal-art"><canvas id="modalArt" width="960" height="600"></canvas></div>
+      <div class="modal-copy">
+        <span class="mono modal-client" id="modalClient"></span>
+        <h3 id="modalTitle"></h3>
+        <p id="modalDesc"></p>
+        <span class="mono modal-tags" id="modalTags"></span>
+      </div>
     </div>
   </div>
 
-  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"><span id="cursorLabel">open</span></span></div>
+  <div class="meta-bar mono" aria-hidden="true">
+    <span>AT — 2026</span>
+    <span id="clock">--:--:--</span>
+  </div>
 
-  <div class="scroll-space" id="scrollSpace" aria-hidden="true"></div>
-
-  <script>
-    // If the module can't load (e.g. opened via file://), fail soft.
-    window.__bootFallback = function () {
-      var l = document.getElementById('loader');
-      if (l) l.classList.add('done');
-      document.body.classList.remove('locked');
-      document.body.classList.add('no-webgl');
-      var n = document.createElement('p');
-      n.className = 'no-webgl-note';
-      n.textContent = 'Serve this folder over HTTP to load the 3D spine — see README.md';
-      document.body.appendChild(n);
-    };
-  </script>
-  <script type="module" src="js/app.js" onerror="window.__bootFallback()"></script>
+  <noscript><p class="noscript">This site needs JavaScript.</p></noscript>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

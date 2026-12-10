@@ -1,0 +1,287 @@
+import { PROJECTS } from './data.js';
+import { createStage } from './scene.js';
+import { toggleAudio } from './audio.js';
+import { drawArt, roundRect } from './art.js';
+
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('stage');
+const body = document.body;
+
+/* ---------- loader ---------- */
+const loader = document.getElementById('loader');
+const loadNum = document.getElementById('loadNum');
+const loadBar = document.getElementById('loadBar');
+let loadValue = 0;
+const loadTimer = setInterval(() => {
+  loadValue = Math.min(100, loadValue + 3 + Math.random() * 7);
+  loadNum.textContent = String(Math.floor(loadValue)).padStart(2, '0');
+  loadBar.style.width = loadValue + '%';
+  if (loadValue >= 100) clearInterval(loadTimer);
+}, 60);
+
+/* ---------- cursor ---------- */
+const cursor = document.getElementById('cursor');
+let mx = window.innerWidth / 2;
+let my = window.innerHeight / 2;
+let cx = mx;
+let cy = my;
+let cursorLive = false;
+
+window.addEventListener('pointermove', (e) => {
+  mx = e.clientX;
+  my = e.clientY;
+  if (!cursorLive) {
+    cursorLive = true;
+    cursor.classList.add('is-live');
+  }
+}, { passive: true });
+window.addEventListener('pointerleave', () => {
+  cursorLive = false;
+  cursor.classList.remove('is-live');
+});
+
+const pointer = { x: 0, y: 0 };
+
+/* ---------- stage ---------- */
+let stage = null;
+let p = 0;
+let targetP = 0;
+let lastP = -1;
+
+const screens = {
+  intro: document.querySelector('[data-at="intro"]'),
+  statement: document.querySelector('[data-at="statement"]'),
+  work: document.querySelector('[data-at="work"]'),
+  contact: document.querySelector('[data-at="contact"]'),
+};
+const state = { intro: true, statement: false, work: false, contact: false };
+
+const progressBar = document.getElementById('progressBar');
+const navLinks = [...document.querySelectorAll('.pill a')];
+const clock = document.getElementById('clock');
+
+/* ---------- modal ---------- */
+const modal = document.getElementById('modal');
+const modalArt = document.getElementById('modalArt');
+const modalClient = document.getElementById('modalClient');
+const modalTitle = document.getElementById('modalTitle');
+const modalDesc = document.getElementById('modalDesc');
+const modalTags = document.getElementById('modalTags');
+
+function openModal(index) {
+  const project = PROJECTS[index];
+  if (!project) return;
+  modalClient.textContent = project.client;
+  modalTitle.textContent = project.name;
+  modalDesc.textContent = project.desc;
+  modalTags.textContent = project.tags.join(' — ');
+
+  const g = modalArt.getContext('2d');
+  g.save();
+  roundRect(g, 0, 0, modalArt.width, modalArt.height, 0);
+  g.clip();
+  drawArt(g, modalArt.width, modalArt.height, project.seed, project.palette);
+  g.restore();
+
+  modal.hidden = false;
+  body.classList.add('modal-open');
+  requestAnimationFrame(() => modal.classList.add('is-open'));
+}
+
+function closeModal() {
+  modal.classList.remove('is-open');
+  body.classList.remove('modal-open');
+  setTimeout(() => { modal.hidden = true; }, 420);
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) closeModal();
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !modal.hidden) closeModal();
+});
+
+/* ---------- sound ---------- */
+const soundBtn = document.getElementById('sound');
+soundBtn.addEventListener('click', () => {
+  const on = toggleAudio();
+  soundBtn.setAttribute('aria-pressed', String(on));
+  soundBtn.querySelector('.sound-label').textContent = on ? 'Sound on' : 'Sound off';
+});
+
+/* ---------- navigation ---------- */
+function maxScroll() {
+  return Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+}
+function scrollToP(value) {
+  window.scrollTo({ top: Math.max(0, Math.min(1, value)) * maxScroll(), behavior: reduced ? 'auto' : 'smooth' });
+}
+
+document.querySelectorAll('[data-goto]').forEach((el) => {
+  el.addEventListener('click', (e) => {
+    e.preventDefault();
+    const where = el.dataset.goto;
+    scrollToP(where === 'top' ? 0 : where === 'work' ? 0.33 : 0.995);
+  });
+});
+document.getElementById('toTop').addEventListener('click', () => scrollToP(0));
+
+/* ---------- filters ---------- */
+let activeCat = null;
+const filterButtons = [...document.querySelectorAll('.filter')];
+const askInput = document.getElementById('ask');
+
+function applyFilter() {
+  const q = askInput.value.trim().toLowerCase();
+  stage?.setFilter((project) => {
+    const catOk = !activeCat || project.tags.includes(activeCat);
+    if (!catOk) return false;
+    if (!q) return true;
+    return (
+      project.name.toLowerCase().includes(q) ||
+      project.client.toLowerCase().includes(q) ||
+      project.tags.join(' ').toLowerCase().includes(q) ||
+      project.desc.toLowerCase().includes(q)
+    );
+  });
+}
+
+filterButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const cat = btn.dataset.cat;
+    activeCat = activeCat === cat ? null : cat;
+    filterButtons.forEach((b) => b.classList.toggle('is-on', b.dataset.cat === activeCat));
+    askInput.value = '';
+    applyFilter();
+  });
+});
+
+let askTimer = null;
+askInput.addEventListener('input', () => {
+  clearTimeout(askTimer);
+  askTimer = setTimeout(() => {
+    activeCat = null;
+    filterButtons.forEach((b) => b.classList.remove('is-on'));
+    applyFilter();
+  }, 120);
+});
+
+/* ---------- clock ---------- */
+function tickClock() {
+  const d = new Date();
+  clock.textContent = d.toLocaleTimeString('en-GB', { hour12: false });
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+/* ---------- scroll ---------- */
+function onScroll() {
+  targetP = Math.max(0, Math.min(1, window.scrollY / maxScroll()));
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('resize', () => {
+  stage?.setSize(window.innerWidth, window.innerHeight);
+  onScroll();
+});
+
+/* ---------- screens ---------- */
+function setScreen(name, on) {
+  if (state[name] === on) return;
+  state[name] = on;
+  screens[name].classList.toggle('is-on', on);
+}
+
+function syncScreens(value) {
+  setScreen('intro', value < 0.06);
+  setScreen('statement', value >= 0.075 && value < 0.255);
+  setScreen('work', value >= 0.24 && value < 0.92);
+  setScreen('contact', value >= 0.9);
+  body.classList.toggle('is-contact', value >= 0.9);
+
+  progressBar.style.height = (value * 100).toFixed(2) + '%';
+
+  navLinks[0].classList.toggle('is-active', value >= 0.075 && value < 0.9);
+  navLinks[1].classList.toggle('is-active', value >= 0.9);
+}
+
+/* ---------- boot ---------- */
+async function boot() {
+  try {
+    await Promise.all([
+      document.fonts.load('600 96px Archivo'),
+      document.fonts.load('400 22px "JetBrains Mono"'),
+    ]);
+    await document.fonts.ready;
+  } catch (err) {
+    /* fonts are best-effort */
+  }
+
+  stage = createStage(canvas);
+  stage.setSize(window.innerWidth, window.innerHeight);
+  window.addEventListener('resize', () => stage.setSize(window.innerWidth, window.innerHeight));
+
+  onScroll();
+  p = targetP;
+
+  const finish = () => {
+    loadValue = 100;
+    loadNum.textContent = '100';
+    loadBar.style.width = '100%';
+    clearInterval(loadTimer);
+    setTimeout(() => {
+      loader.classList.add('is-done');
+      body.classList.add('is-ready');
+    }, 260);
+  };
+
+  setTimeout(finish, Math.max(0, 1400 - performance.now()));
+
+  let pointerHover = -1;
+
+  window.addEventListener('click', () => {
+    if (pointerHover >= 0 && modal.hidden) openModal(pointerHover);
+  });
+
+  const clockStart = performance.now();
+
+  function frame(now) {
+    const time = (now - clockStart) / 1000;
+    p = reduced ? targetP : p + (targetP - p) * 0.09;
+
+    cx += (mx - cx) * 0.18;
+    cy += (my - cy) * 0.18;
+    cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+
+    pointer.x = (mx / window.innerWidth) * 2 - 1;
+    pointer.y = -(my / window.innerHeight) * 2 + 1;
+
+    pointerHover = stage.update(p, time, pointer, reduced);
+    cursor.classList.toggle('is-card', pointerHover >= 0);
+
+    if (Math.abs(p - lastP) > 0.0005) {
+      syncScreens(p);
+      lastP = p;
+    }
+
+    stage.render();
+    requestAnimationFrame(frame);
+  }
+
+  syncScreens(p);
+  window.__site = {
+    stage,
+    projects: PROJECTS,
+    snap(value) {
+      window.scrollTo(0, value * maxScroll());
+      targetP = value;
+      p = value;
+      syncScreens(p);
+    },
+    get p() { return p; },
+  };
+
+  requestAnimationFrame(frame);
+}
+
+boot();
