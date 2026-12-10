@@ -44,6 +44,7 @@ css/sections.css    hero, statement, work HUD, download/contact finale
 js/main.js          boot, scroll mapping, scroll tween, download, UI wiring
 js/version.js       reads version.txt, applies to [data-version]
 js/scene.js         renderer, camera, bokeh shader, spine rail, stage
+js/atmosphere.js    nebula shader, starfields, blooms, fireflies, meteors
 js/cards.js         helix card placement, glow, hover/pass-through animation
 js/flora.js         procedural flowers, hero bloom, petals, pollen
 js/art.js           procedural card artwork and card face textures
@@ -96,4 +97,6 @@ gh secret set BOMBERBOT_VERSION_TOKEN -R BeastToggled/Bomber-Bot-website
 - Tune pacing in `js/main.js` (`WORK_IN`, `WORK_OUT`) and the helix in
   `js/cards.js` (`SPACING`, `RADIUS`, `STEP`).
 - Flora tuning lives in `js/flora.js` (counts, palettes, sizes).
+- The background stack lives in `js/atmosphere.js`: nebula shader, parallax
+  starfields, light blooms, deep flowers, cursor glow, fireflies and meteors.
 - Fonts are OFL (Archivo, JetBrains Mono) and served locally.
