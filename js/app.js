@@ -1,5 +1,6 @@
 import * as THREE from '../vendor/three.module.js';
 import { FEATURED, DIRECTORY, TOTAL_COMMANDS, TOTAL_GROUPS } from './data.js';
+import { drawArt, hexA } from './art.js';
 import {
   makeFlower,
   updateFlower,
@@ -24,6 +25,34 @@ const pad2 = (n) => String(n).padStart(2, '0');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const ACCENTS = ['#7ef2ff', '#a78bfa', '#e4ff6b'];
+
+// one artwork palette per spine node: [glow A, glow B, deep base]
+const ART = [
+  ['#ff6b3d', '#ffd07a', '#3a0f14'],
+  ['#3ddc97', '#a7ffd8', '#062b24'],
+  ['#6a8cff', '#b7a1ff', '#0d0b33'],
+  ['#ff4557', '#ff9a8b', '#26050c'],
+  ['#14e0c0', '#a9fff2', '#04303a'],
+  ['#ffb03a', '#ffe7a3', '#33110a'],
+  ['#ff2d2d', '#ff7a4d', '#1a0507'],
+  ['#8b5cf6', '#5ad0ff', '#100b2c'],
+  ['#ffd83d', '#ff9d3d', '#2a1604'],
+  ['#ff5f8f', '#ffc4d8', '#2c0616'],
+  ['#2ee6c8', '#7ce0ff', '#04222b'],
+  ['#7ef2ff', '#c4f7ff', '#07232c'],
+  ['#ff7a45', '#ffd6a3', '#2a1207'],
+  ['#5ec8ff', '#c9f0ff', '#062235'],
+  ['#9be15d', '#e4ff6b', '#182405'],
+  ['#ffb347', '#ffdf8a', '#2f1706'],
+  ['#a78bfa', '#e4d4ff', '#150f2e'],
+  ['#ff6a4d', '#ffc98a', '#2c0d08'],
+  ['#2dd4bf', '#a7f3d0', '#042f2a'],
+  ['#7dd3fc', '#e0f2ff', '#071f2e'],
+  ['#f472b6', '#ffd1e8', '#2b0a1c'],
+  ['#c084fc', '#f0abfc', '#1d0a2c'],
+  ['#facc15', '#fef3c7', '#2b1c04'],
+  ['#22d3ee', '#67e8f9', '#04212a'],
+];
 
 /* ============================================================
    dom
@@ -133,7 +162,7 @@ let panelMeshes = [];
 let spineGroup, filaments, dust, spineGlow = [];
 let flowers = [];
 let petalRain, pollen, garden;
-const SPACING = 6.2;
+const SPACING = 7.2;
 const START_Y = 3.5;
 const CAM_Z = 10.5;
 const TRAVEL = (FEATURED.length - 1) * SPACING + 7;
@@ -161,7 +190,7 @@ function initThree() {
   scene.fog = new THREE.FogExp2(0x05060a, 0.016);
 
   camera = new THREE.PerspectiveCamera(
-    window.innerWidth < 700 ? 62 : 50,
+    window.innerWidth < 700 ? 62 : 54,
     window.innerWidth / window.innerHeight,
     0.1,
     400
@@ -223,7 +252,7 @@ function buildSpine() {
     new THREE.LineBasicMaterial({
       color: 0xffffff,
       transparent: true,
-      opacity: 0.3,
+      opacity: 0.18,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       fog: false,
@@ -241,7 +270,7 @@ function buildSpine() {
       new THREE.LineBasicMaterial({
         color: 0x7fd8ff,
         transparent: true,
-        opacity: 0.14,
+        opacity: 0.1,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       })
@@ -269,7 +298,7 @@ function buildSpine() {
       map: colTex,
       color: 0x63d9ff,
       transparent: true,
-      opacity: 0.11,
+      opacity: 0.075,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide,
@@ -316,7 +345,7 @@ function buildSpine() {
     new THREE.LineBasicMaterial({
       vertexColors: true,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.32,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     })
@@ -353,7 +382,7 @@ function buildSpine() {
       new THREE.LineBasicMaterial({
         color: k === 0 ? 0x9fd6ff : 0xb9a1ff,
         transparent: true,
-        opacity: 0.2,
+        opacity: 0.12,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       })
@@ -378,7 +407,7 @@ function buildSpine() {
       size: 0.055,
       sizeAttenuation: true,
       transparent: true,
-      opacity: 0.7,
+      opacity: 0.5,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     })
@@ -407,81 +436,97 @@ function wrapText(ctx, text, x, y, maxW, lh) {
 
 function panelTexture(item, i) {
   const W = 1024;
-  const H = 512;
+  const H = 600;
   const S = 0.75;
+  const R = 30;
   const cv = document.createElement('canvas');
   cv.width = W * S;
   cv.height = H * S;
   const g = cv.getContext('2d');
   g.scale(S, S);
-  const accent = ACCENTS[i % ACCENTS.length];
+  const accent = ART[i % ART.length][0];
 
-  g.fillStyle = 'rgba(10,12,18,0.96)';
-  g.fillRect(0, 0, W, H);
+  const rr = () => {
+    g.beginPath();
+    g.moveTo(R, 0);
+    g.arcTo(W, 0, W, H, R);
+    g.arcTo(W, H, 0, H, R);
+    g.arcTo(0, H, 0, 0, R);
+    g.arcTo(0, 0, W, 0, R);
+    g.closePath();
+  };
 
-  const top = g.createLinearGradient(0, 0, W, 0);
-  top.addColorStop(0, accent);
-  top.addColorStop(0.5, 'rgba(255,255,255,0.22)');
-  top.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = top;
-  g.fillRect(0, 0, W, 3);
-
-  g.strokeStyle = 'rgba(255,255,255,0.15)';
-  g.lineWidth = 2;
-  g.strokeRect(1, 1, W - 2, H - 2);
-
-  // watermark number
   g.save();
-  g.font = '700 300px "Space Grotesk"';
-  g.textAlign = 'right';
-  g.fillStyle = accent;
-  g.globalAlpha = 0.06;
-  g.fillText(pad2(i + 1), W - 30, H - 8);
+  rr();
+  g.clip();
+  drawArt(g, W, H, i, ART);
   g.restore();
 
-  // top labels
-  g.textAlign = 'left';
-  g.font = '400 22px "JetBrains Mono"';
-  g.fillStyle = 'rgba(255,255,255,0.4)';
-  g.fillText(`NODE ${pad2(i + 1)} / ${pad2(FEATURED.length)}`, 44, 62);
+  g.save();
+  rr();
+  g.strokeStyle = 'rgba(255,255,255,0.22)';
+  g.lineWidth = 1.4;
+  g.stroke();
+  g.restore();
 
-  g.textAlign = 'right';
+  const PAD = 52;
+  g.textAlign = 'left';
+  g.textBaseline = 'alphabetic';
+
+  // category chip
+  g.font = '400 20px "JetBrains Mono"';
+  const chipLabel = item.cat.toUpperCase();
+  const chipW = g.measureText(chipLabel).width;
+  g.fillStyle = 'rgba(6,8,13,0.42)';
+  g.strokeStyle = hexA(accent, 0.5);
+  g.lineWidth = 1;
+  g.beginPath();
+  g.roundRect(PAD - 12, 38, chipW + 46, 40, 20);
+  g.fill();
+  g.stroke();
   g.fillStyle = accent;
-  g.font = '400 21px "JetBrains Mono"';
-  g.fillText(item.cat.toUpperCase(), W - 44, 62);
+  g.beginPath();
+  g.arc(PAD + 5, 58, 4, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = 'rgba(255,255,255,0.78)';
+  g.fillText(chipLabel, PAD + 22, 65);
+
+  // index
+  g.textAlign = 'right';
+  g.fillStyle = 'rgba(255,255,255,0.42)';
+  g.font = '400 20px "JetBrains Mono"';
+  g.fillText(`${pad2(i + 1)} — ${pad2(FEATURED.length)}`, W - PAD, 67);
 
   // name
   g.textAlign = 'left';
+  g.save();
+  g.shadowColor = 'rgba(0,0,0,0.55)';
+  g.shadowBlur = 18;
   g.fillStyle = '#ffffff';
-  g.font = '600 90px "Space Grotesk"';
-  g.fillText('/' + item.c, 44, 224);
-
-  // rule
-  g.fillStyle = 'rgba(255,255,255,0.12)';
-  g.fillRect(44, 264, W - 88, 1);
+  g.font = '600 102px "Space Grotesk"';
+  g.fillText('/' + item.c, PAD, H - 120);
+  g.restore();
 
   // description
-  g.font = '400 29px "Space Grotesk"';
-  g.fillStyle = 'rgba(255,255,255,0.74)';
-  wrapText(g, item.d, 44, 324, W - 110, 42);
+  g.font = '400 27px "Space Grotesk"';
+  g.fillStyle = 'rgba(255,255,255,0.76)';
+  wrapText(g, item.d, PAD, H - 80, W - PAD * 2 - 180, 38);
 
-  // footer
-  g.font = '400 19px "JetBrains Mono"';
-  g.fillStyle = 'rgba(255,255,255,0.26)';
-  g.fillText('BOMBERBOT // V22', 44, H - 38);
-
-  // corner ticks
+  // accent corner mark
   g.strokeStyle = accent;
   g.lineWidth = 3;
-  g.globalAlpha = 0.8;
-  const t = 18;
+  g.globalAlpha = 0.9;
   g.beginPath();
-  g.moveTo(44, 44 + t); g.lineTo(44, 44); g.lineTo(44 + t, 44);
-  g.moveTo(W - 44 - t, 44); g.lineTo(W - 44, 44); g.lineTo(W - 44, 44 + t);
-  g.moveTo(44, H - 44 - t); g.lineTo(44, H - 44); g.lineTo(44 + t, H - 44);
-  g.moveTo(W - 44 - t, H - 44); g.lineTo(W - 44, H - 44); g.lineTo(W - 44, H - 44 - t);
+  g.moveTo(PAD, H - 34);
+  g.lineTo(PAD + 46, H - 34);
   g.stroke();
   g.globalAlpha = 1;
+
+  // footer
+  g.textAlign = 'right';
+  g.font = '400 17px "JetBrains Mono"';
+  g.fillStyle = 'rgba(255,255,255,0.3)';
+  g.fillText('BOMBERBOT // V22', W - PAD, H - 30);
 
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -490,12 +535,34 @@ function panelTexture(item, i) {
   return tex;
 }
 
+let sheenTex = null;
+function sheenTexture() {
+  if (sheenTex) return sheenTex;
+  const W = 512;
+  const H = 300;
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const g = cv.getContext('2d');
+  const lg = g.createLinearGradient(0, 0, W * 0.7, H);
+  lg.addColorStop(0, 'rgba(255,255,255,0)');
+  lg.addColorStop(0.42, 'rgba(255,255,255,0)');
+  lg.addColorStop(0.5, 'rgba(255,255,255,0.55)');
+  lg.addColorStop(0.56, 'rgba(255,255,255,0)');
+  lg.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = lg;
+  g.fillRect(0, 0, W, H);
+  sheenTex = new THREE.CanvasTexture(cv);
+  sheenTex.colorSpace = THREE.SRGBColorSpace;
+  return sheenTex;
+}
+
 function buildPanels() {
-  const geo = new THREE.PlaneGeometry(4.6, 2.3);
-  const edgeGeo = new THREE.EdgesGeometry(geo);
+  const geo = new THREE.PlaneGeometry(5.4, 3.16);
+  const sheenGeo = new THREE.PlaneGeometry(4.7, 2.7);
 
   FEATURED.forEach((item, i) => {
-    const accent = ACCENTS[i % ACCENTS.length];
+    const accent = ART[i % ART.length][0];
     const side = i % 2 === 0 ? 1 : -1;
     const baseY = ((i % 3) - 1) * 0.18;
 
@@ -515,22 +582,23 @@ function buildPanels() {
     mesh.userData.index = i;
     group.add(mesh);
 
-    const edge = new THREE.LineSegments(
-      edgeGeo,
-      new THREE.LineBasicMaterial({
-        color: new THREE.Color(accent),
+    const sheen = new THREE.Mesh(
+      sheenGeo,
+      new THREE.MeshBasicMaterial({
+        map: sheenTexture(),
         transparent: true,
-        opacity: 0.5,
+        opacity: 0.1,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
-        depthTest: true,
+        fog: false,
       })
     );
-    edge.renderOrder = 3;
-    group.add(edge);
+    sheen.position.z = 0.012;
+    sheen.renderOrder = 3;
+    group.add(sheen);
 
-    const glow = sprite(accent, 0.2, 5);
-    glow.scale.set(6, 3.4, 1);
+    const glow = sprite(accent, 0.3, 5);
+    glow.scale.set(6.4, 3.8, 1);
     glow.position.z = -0.25;
     glow.renderOrder = 1;
     group.add(glow);
@@ -553,7 +621,7 @@ function buildPanels() {
     group.userData.mesh = mesh;
     group.userData.glow = glow;
     group.userData.connector = connector;
-    group.userData.edge = edge;
+    group.userData.sheen = sheen;
     group.userData.mesh.material.needsUpdate = true;
 
     scene.add(group);
@@ -564,25 +632,43 @@ function buildPanels() {
 
 /* ---------- flora ---------- */
 
+// Hero blooms are placed in normalised screen space, then projected onto a
+// depth plane so they always hug the viewport corners at any aspect ratio.
+const HERO_DEFS_DESKTOP = [
+  [0.9, 0.76, -7.6, 1.55, 2],
+  [-0.92, -0.9, -7.2, 1.25, 4],
+  [0.9, -0.72, -6.6, 1.35, 3],
+  [0.93, 0.5, -10.0, 1.15, 5],
+];
+const HERO_DEFS_MOBILE = [
+  [-0.9, 0.86, -7.0, 0.95, 0],
+  [0.92, 0.72, -7.4, 0.9, 2],
+  [0.98, 0.34, -6.4, 0.7, 4],
+  [-0.96, 0.46, -7.8, 0.62, 3],
+];
+let heroFlora = [];
+
+function positionHeroFlora() {
+  if (!heroFlora.length) return;
+  const w = window.innerWidth;
+  const fov = w < 700 ? 62 : w < 1000 ? 58 : 54;
+  const aspect = w / window.innerHeight;
+  const lookY = START_Y - 0.7;
+  const tanHalf = Math.tan((fov * Math.PI) / 360);
+  for (const { flower, spot } of heroFlora) {
+    const [sx, sy, z, scale] = spot;
+    const vh = tanHalf * (CAM_Z - z);
+    flower.position.set(sx * vh * aspect, lookY + sy * vh, z);
+    flower.scale.setScalar(scale);
+  }
+}
+
 function buildFlora() {
   const lastY = panelY(FEATURED.length - 1);
 
   // blooms flanking the hero
   const mobile = window.innerWidth < 700;
-  const heroSpots = mobile
-    ? [
-        [-3.5, START_Y + 3.4, -6.4, 1.45, 0],
-        [3.3, START_Y + 2.4, -6.8, 1.25, 2],
-        [-3.1, START_Y - 2.8, -5.8, 1.15, 4],
-        [3.5, START_Y - 3.2, -6.6, 1.05, 3],
-      ]
-    : [
-        [-11.2, START_Y - 2.8, -8.6, 2.2, 0],
-        [-9.8, START_Y - 6.0, -7.2, 1.5, 4],
-        [9.2, START_Y + 2.4, -7.5, 2.1, 2],
-        [8.0, START_Y - 0.8, -5.5, 1.4, 3],
-        [10.6, START_Y - 3.4, -9.0, 1.8, 5],
-      ];
+  const heroDefs = mobile ? HERO_DEFS_MOBILE : HERO_DEFS_DESKTOP;
 
   // blooms tucked alongside the spine
   const side = [2, 4, 6, 8, 11, 13, 16, 19, 22];
@@ -592,17 +678,31 @@ function buildFlora() {
       dir * (mobile ? 2.35 : 4.6 + (n % 3) * 0.85),
       panelY(i) + ((n % 4) - 1.5) * 0.85,
       -2.4 + (n % 3) * 0.8,
-      mobile ? 0.9 + (n % 3) * 0.15 : 0.95 + (n % 4) * 0.22,
+      mobile ? 0.85 + (n % 3) * 0.12 : 0.85 + (n % 4) * 0.18,
       (n * 2) % 6,
     ];
   });
 
-  [...heroSpots, ...spineSpots].forEach(([x, y, z, s, pal], n) => {
+  heroDefs.forEach((spot, n) => {
+    const [, , , scale, pal] = spot;
+    const f = makeFlower({
+      palette: pal,
+      scale,
+      petals: 7 + (pal % 3),
+      layers: 3,
+    });
+    scene.add(f);
+    flowers.push(f);
+    heroFlora.push({ flower: f, spot });
+  });
+  positionHeroFlora();
+
+  spineSpots.forEach(([x, y, z, s, pal]) => {
     const f = makeFlower({
       palette: pal,
       scale: s,
       petals: 6 + (pal % 3),
-      layers: n < heroSpots.length ? 3 : 2,
+      layers: 2,
     });
     f.position.set(x, y, z);
     scene.add(f);
@@ -614,10 +714,10 @@ function buildFlora() {
   scene.add(garden.group);
   flowers.push(...garden.flowers);
 
-  pollen = makePollen(260, START_Y + 12, lastY - 30, 30);
+  pollen = makePollen(190, START_Y + 12, lastY - 30, 30);
   scene.add(pollen.points);
 
-  petalRain = makePetalRain(110, START_Y + 10, lastY - 30);
+  petalRain = makePetalRain(80, START_Y + 10, lastY - 30);
   scene.add(petalRain.mesh);
 }
 
@@ -631,11 +731,18 @@ function layout() {
   renderer.setSize(window.innerWidth, window.innerHeight);
   const w = window.innerWidth;
   camera.aspect = w / window.innerHeight;
-  camera.fov = w < 700 ? 62 : w < 1000 ? 56 : 50;
+  camera.fov = w < 700 ? 62 : w < 1000 ? 58 : 54;
   camera.updateProjectionMatrix();
 
-  panelScale = w < 700 ? 0.6 : w < 1000 ? 0.8 : 0.92;
-  panelOffset = w < 700 ? 1.18 : w < 1000 ? 2.5 : 3.45;
+  // Size the card against the visible frustum so it always keeps air on the right
+  // and lands right-of-centre; left-side cards mirror it around the spine.
+  const halfW = Math.tan((camera.fov * Math.PI) / 360) * CAM_Z * camera.aspect;
+  panelScale = w < 700 ? 0.62 : clamp(halfW * 0.115, 0.7, 1.02);
+  const halfCard = 2.7 * panelScale;
+  panelOffset = Math.max(0.55, halfW * 0.84 - halfCard);
+  if (w < 700) panelOffset = Math.max(0.7, halfW * 0.8 - halfCard);
+
+  positionHeroFlora();
 
   panelMeshes.forEach((mesh) => {
     const g = mesh.userData.group;
@@ -646,9 +753,9 @@ function layout() {
     g.scale.setScalar(panelScale);
 
     const s = panelScale;
-    g.userData.glow.scale.set(6 * s, 3.4 * s, 1);
+    g.userData.glow.scale.set(6.4 * s, 3.8 * s, 1);
 
-    const inner = -side * 2.3 * s;
+    const inner = -side * 2.7 * s;
     const spineX = -side * panelOffset;
     g.userData.connector.geometry.setFromPoints([
       new THREE.Vector3(spineX, 0, 0),
@@ -675,7 +782,71 @@ function panelY(i) {
 }
 
 function pForIndex(i) {
-  return clamp(Math.max(0.045, (START_Y - panelY(i) - 1.6) / TRAVEL), 0, 1);
+  return clamp(Math.max(0.012, (START_Y - panelY(i) - 1.6) / TRAVEL), 0, 1);
+}
+
+/* ---------- scroll snapping ---------- */
+
+let snapTimer = 0;
+let snapBusy = false;
+let snapFrom = 0;
+let snapTarget = 0;
+let snapStart = 0;
+let snapDur = 520;
+let snapLockUntil = 0;
+
+// Smooth scroll for UI actions; keeps the idle-snap from hijacking it.
+function scrollToP(v, smooth = true) {
+  clearTimeout(snapTimer);
+  snapBusy = false;
+  snapLockUntil = performance.now() + 1500;
+  window.scrollTo({
+    top: v * scrollMax,
+    behavior: smooth && !reduceMotion ? 'smooth' : 'auto',
+  });
+}
+
+function nearestNodeP(v) {
+  let best = 0;
+  let bestDist = Infinity;
+  for (let i = 0; i < FEATURED.length; i++) {
+    const d = Math.abs(pForIndex(i) - v);
+    if (d < bestDist) { bestDist = d; best = i; }
+  }
+  return { index: best, p: pForIndex(best), dist: bestDist };
+}
+
+function scheduleSnap() {
+  if (reduceMotion) return;
+  if (performance.now() < snapLockUntil) return;
+  clearTimeout(snapTimer);
+  snapTimer = setTimeout(trySnap, 260);
+}
+
+function trySnap() {
+  if (snapBusy || document.body.classList.contains('locked')) return;
+  if (performance.now() < snapLockUntil) return;
+  if (targetP < 0.008 || targetP > 0.93) return;
+  const node = nearestNodeP(targetP);
+  if (node.dist < 0.0015) return; // already settled
+  snapBusy = true;
+  snapFrom = targetP;
+  snapTarget = node.p;
+  snapStart = performance.now();
+  snapDur = 360 + Math.min(360, node.dist * 12000);
+}
+
+// Drive the snap ourselves so it lands deterministically in every browser.
+function stepSnap(now) {
+  const q = clamp((now - snapStart) / snapDur, 0, 1);
+  const e = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
+  const val = lerp(snapFrom, snapTarget, e);
+  targetP = val;
+  window.scrollTo({ top: val * scrollMax, behavior: 'instant' });
+  if (q >= 1) {
+    targetP = snapTarget;
+    snapBusy = false;
+  }
 }
 
 /* ============================================================
@@ -699,6 +870,8 @@ function frame(now) {
     requestAnimationFrame(frame);
     return;
   }
+
+  if (snapBusy) stepSnap(now);
 
   const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 6);
   p += (targetP - p) * k;
@@ -725,7 +898,7 @@ function frame(now) {
     const g = mesh.userData.group;
     const d = camY - g.position.y;
     let a = smooth(-3.4, -0.6, d) * (1 - smooth(19, 30, d));
-    a *= smooth(0.004, 0.035, p);
+    a *= smooth(0.004, 0.012, p);
     a *= 1 - smooth(0.925, 0.958, p);
 
     if (a < 0.01) {
@@ -747,9 +920,12 @@ function frame(now) {
     g.scale.setScalar(panelScale * (1 + hov * 0.03));
 
     mesh.material.opacity = a;
-    g.userData.edge.material.opacity = 0.55 * a;
-    g.userData.glow.material.opacity = (0.2 + hov * 0.18) * a;
-    g.userData.glow.scale.set(6 * panelScale * (1 + hov * 0.03), 3.4 * panelScale * (1 + hov * 0.03), 1);
+    g.userData.sheen.material.opacity = (0.06 + hov * 0.1) * a;
+    if (!reduceMotion) {
+      g.userData.sheen.position.x = Math.sin(t * 0.22 + g.userData.index * 1.37) * 0.34;
+    }
+    g.userData.glow.material.opacity = (0.24 + hov * 0.2) * a;
+    g.userData.glow.scale.set(6.4 * panelScale * (1 + hov * 0.03), 3.8 * panelScale * (1 + hov * 0.03), 1);
     g.userData.connector.material.opacity = (0.28 + hov * 0.2) * a;
 
     if (Math.abs(d) < nearestDist) { nearestDist = Math.abs(d); nearest = g.userData.index; }
@@ -768,15 +944,15 @@ function frame(now) {
   renderer.render(scene, camera);
 
   // ---- UI state ----
-  const outgoing = smooth(0.004, 0.055, p);
+  const outgoing = smooth(0.002, 0.012, p);
   hero.style.opacity = String(1 - outgoing);
   hero.style.transform = `translateY(${-outgoing * 40}px)`;
   hero.style.visibility = outgoing > 0.985 ? 'hidden' : 'visible';
 
   const showOutro = p > 0.935;
-  const inSpine = p > 0.02 && p < 0.965 && !showOutro;
+  const inSpine = p > 0.008 && p < 0.965 && !showOutro;
   spineHud.classList.toggle('on', inSpine);
-  rail.classList.toggle('on', p > 0.02 && !showOutro);
+  rail.classList.toggle('on', p > 0.008 && !showOutro);
   hint.classList.toggle('on', p > 0.02 && p < 0.86);
 
   railFill.style.height = (p * 100).toFixed(2) + '%';
@@ -834,7 +1010,20 @@ let pointerDown = null;
 
 window.addEventListener('scroll', () => {
   targetP = clamp(window.scrollY / scrollMax, 0, 1);
+  if (!snapBusy) scheduleSnap();
 }, { passive: true });
+
+// A fresh wheel/touch gesture interrupts an in-flight snap.
+function interruptSnap() {
+  clearTimeout(snapTimer);
+  snapBusy = false;
+  snapLockUntil = 0;
+}
+window.addEventListener('wheel', () => {
+  interruptSnap();
+  scheduleSnap();
+}, { passive: true });
+window.addEventListener('touchstart', interruptSnap, { passive: true });
 
 window.addEventListener('resize', layout);
 
@@ -858,7 +1047,7 @@ canvas.addEventListener('pointerup', (e) => {
   pointerDown = null;
   if (dist > 8 || !hovered) return;
   const idx = hovered.userData.index;
-  window.scrollTo({ top: pForIndex(idx) * scrollMax, behavior: reduceMotion ? 'auto' : 'smooth' });
+  scrollToP(pForIndex(idx));
 });
 
 /* ============================================================
@@ -874,16 +1063,16 @@ function wireUI() {
     if (action === 'close-index') closeIndex();
     if (action === 'top') {
       if (overlay.classList.contains('open')) closeIndex();
-      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      scrollToP(0);
     }
     if (action === 'enter') {
-      window.scrollTo({ top: scrollMax * 0.06, behavior: reduceMotion ? 'auto' : 'smooth' });
+      scrollToP(pForIndex(0));
     }
     if (action === 'stats') {
-      window.scrollTo({ top: scrollMax, behavior: reduceMotion ? 'auto' : 'smooth' });
+      scrollToP(1);
     }
     if (action === 'about') {
-      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      scrollToP(0);
     }
   });
 
@@ -972,7 +1161,7 @@ function buildIndex() {
         closeIndex();
         if (idx >= 0) {
           setTimeout(() => {
-            window.scrollTo({ top: pForIndex(idx) * scrollMax, behavior: reduceMotion ? 'auto' : 'smooth' });
+            scrollToP(pForIndex(idx));
           }, 260);
         }
       });
@@ -1068,7 +1257,13 @@ function buildStats() {
 
 window.__spine = {
   paused: false,
-  snap(v) { targetP = v; p = v; },
+  snap(v) { snapBusy = false; clearTimeout(snapTimer); snapLockUntil = performance.now() + 900; targetP = v; p = v; },
+  pForIndex,
+  get p() { return p; },
+  get targetP() { return targetP; },
+  get reduceMotion() { return reduceMotion; },
+  get snapBusy() { return snapBusy; },
+  get snapDebug() { return { from: snapFrom, to: snapTarget, start: snapStart, dur: snapDur, lock: snapLockUntil }; },
   get renderer() { return renderer; },
   get scene() { return scene; },
   get camera() { return camera; },

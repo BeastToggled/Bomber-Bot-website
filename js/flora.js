@@ -113,9 +113,9 @@ const SOFT = softSpriteTexture();
 /* ---------- flower ---------- */
 
 const LAYERS = [
-  { petals: 0, w: 0.62, h: 0.98, tilt: -0.24, z: 0.0, alpha: 1, offset: 0 },
-  { petals: -1, w: 0.44, h: 0.7, tilt: -0.48, z: 0.05, alpha: 0.92, offset: 0.5 },
-  { petals: 4, w: 0.28, h: 0.44, tilt: -0.72, z: 0.1, alpha: 0.85, offset: 0.25 },
+  { petals: 0, w: 0.72, h: 0.92, tilt: -0.18, z: 0.0, alpha: 1, offset: 0 },
+  { petals: -1, w: 0.52, h: 0.66, tilt: -0.4, z: 0.05, alpha: 0.9, offset: 0.5 },
+  { petals: 5, w: 0.32, h: 0.4, tilt: -0.62, z: 0.1, alpha: 0.8, offset: 0.25 },
 ];
 
 export function makeFlower(opts = {}) {
@@ -175,7 +175,7 @@ export function makeFlower(opts = {}) {
         map: SOFT,
         color: deepColor,
         transparent: true,
-        opacity: 0.16,
+        opacity: 0.13,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         fog: false,
@@ -235,7 +235,7 @@ export function updateFlower(flower, t) {
   head.rotation.y = Math.sin(t * 0.5 + phase) * 0.16;
   head.rotation.x = Math.cos(t * 0.4 + phase) * 0.07;
   if (flower.userData.glow) {
-    flower.userData.glow.material.opacity = 0.13 + Math.sin(t * 0.9 + phase) * 0.05;
+    flower.userData.glow.material.opacity = 0.1 + Math.sin(t * 0.9 + phase) * 0.04;
   }
 }
 
