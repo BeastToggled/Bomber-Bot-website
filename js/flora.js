@@ -1,6 +1,6 @@
-import * as THREE from '../vendor/three.module.js';
+﻿import * as THREE from '../vendor/three.module.js?v=22.1';
 
-/* Procedural flowers, petal rain and pollen — all canvas textures, no assets. */
+/* Procedural flowers, petal rain and pollen â€” all canvas textures, no assets. */
 
 const PALETTES = [
   ['#ffd6e8', '#ff8fb1', '#fff1c9'],

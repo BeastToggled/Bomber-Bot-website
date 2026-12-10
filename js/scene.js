@@ -1,6 +1,6 @@
-import * as THREE from '../vendor/three.module.js';
-import { COMMANDS, CATEGORIES, FEATURED } from './data.js';
-import { createCards, updateCards, glowTexture, SPACING, STEP } from './cards.js';
+﻿import * as THREE from '../vendor/three.module.js?v=22.1';
+import { COMMANDS, CATEGORIES, FEATURED } from './data.js?v=22.1';
+import { createCards, updateCards, glowTexture, SPACING, STEP } from './cards.js?v=22.1';
 import {
   makeFlowerTextures,
   makeSpineFlora,
@@ -10,7 +10,7 @@ import {
   makePetalRain,
   updatePetalRain,
   makePollen,
-} from './flora.js';
+} from './flora.js?v=22.1';
 
 const BOKEH_VERT = `
 attribute float aSize;

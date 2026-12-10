@@ -1,5 +1,5 @@
-import * as THREE from '../vendor/three.module.js';
-import { cardTexture } from './art.js';
+﻿import * as THREE from '../vendor/three.module.js?v=22.1';
+import { cardTexture } from './art.js?v=22.1';
 
 export const SPACING = 3.55;
 export const RADIUS = 5.35;

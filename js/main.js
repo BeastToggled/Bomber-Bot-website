@@ -1,7 +1,7 @@
-import { COMMANDS, CATEGORIES } from './data.js';
-import { createStage } from './scene.js';
-import { toggleAudio } from './audio.js';
-import { drawArt, roundRect } from './art.js';
+﻿import { COMMANDS, CATEGORIES } from './data.js?v=22.1';
+import { createStage } from './scene.js?v=22.1';
+import { toggleAudio } from './audio.js?v=22.1';
+import { drawArt, roundRect } from './art.js?v=22.1';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = document.getElementById('stage');
@@ -78,7 +78,7 @@ function openModal(index) {
   modalClient.textContent = category.icon + '  ' + category.name;
   modalTitle.textContent = '/' + cmd.c;
   modalDesc.textContent = cmd.d;
-  modalTags.textContent = `${String(index + 1).padStart(2, '0')} / ${stage.commands.length} — BomberBot v22.1`;
+  modalTags.textContent = `${String(index + 1).padStart(2, '0')} / ${stage.commands.length} â€” BomberBot v22.1`;
 
   const g = modalArt.getContext('2d');
   g.save();
@@ -167,7 +167,7 @@ const dl = document.getElementById('dl');
 const dlStatus = document.getElementById('dlStatus');
 dl?.addEventListener('click', () => {
   dl.classList.add('is-done');
-  if (dlStatus) dlStatus.textContent = 'Download started — check your downloads folder.';
+  if (dlStatus) dlStatus.textContent = 'Download started â€” check your downloads folder.';
   setTimeout(() => dl.classList.remove('is-done'), 2800);
 });
 
@@ -178,7 +178,7 @@ const askInput = document.getElementById('ask');
 
 filterList.innerHTML = CATEGORIES.map(
   (cat) =>
-    `<button class="filter" data-cat="${cat.name}"><span aria-hidden="true">→</span>${cat.name}<em>${cat.count}</em></button>`
+    `<button class="filter" data-cat="${cat.name}"><span aria-hidden="true">â†’</span>${cat.name}<em>${cat.count}</em></button>`
 ).join('');
 
 const filterButtons = [...document.querySelectorAll('.filter')];
