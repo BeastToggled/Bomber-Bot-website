@@ -1,4 +1,4 @@
-import { PROJECTS } from './data.js';
+import { COMMANDS, CATEGORIES } from './data.js';
 import { createStage } from './scene.js';
 import { toggleAudio } from './audio.js';
 import { drawArt, roundRect } from './art.js';
@@ -72,18 +72,19 @@ const modalDesc = document.getElementById('modalDesc');
 const modalTags = document.getElementById('modalTags');
 
 function openModal(index) {
-  const project = PROJECTS[index];
-  if (!project) return;
-  modalClient.textContent = project.client;
-  modalTitle.textContent = project.name;
-  modalDesc.textContent = project.desc;
-  modalTags.textContent = project.tags.join(' — ');
+  const cmd = stage?.commands[index];
+  if (!cmd) return;
+  const category = CATEGORIES.find((c) => c.name === cmd.cat) || CATEGORIES[0];
+  modalClient.textContent = category.icon + '  ' + category.name;
+  modalTitle.textContent = '/' + cmd.c;
+  modalDesc.textContent = cmd.d;
+  modalTags.textContent = `${String(index + 1).padStart(2, '0')} / ${stage.commands.length} — BomberBot v22`;
 
   const g = modalArt.getContext('2d');
   g.save();
   roundRect(g, 0, 0, modalArt.width, modalArt.height, 0);
   g.clip();
-  drawArt(g, modalArt.width, modalArt.height, project.seed, project.palette);
+  drawArt(g, modalArt.width, modalArt.height, 7 + index * 13, [category.color, category.color, category.deep]);
   g.restore();
 
   modal.hidden = false;
@@ -132,21 +133,23 @@ document.getElementById('toTop').addEventListener('click', () => scrollToP(0));
 
 /* ---------- filters ---------- */
 let activeCat = null;
-const filterButtons = [...document.querySelectorAll('.filter')];
+const filterList = document.querySelector('.filter-list');
 const askInput = document.getElementById('ask');
 
+filterList.innerHTML = CATEGORIES.map(
+  (cat) =>
+    `<button class="filter" data-cat="${cat.name}"><span aria-hidden="true">→</span>${cat.name}<em>${cat.count}</em></button>`
+).join('');
+
+const filterButtons = [...document.querySelectorAll('.filter')];
+
 function applyFilter() {
-  const q = askInput.value.trim().toLowerCase();
-  stage?.setFilter((project) => {
-    const catOk = !activeCat || project.tags.includes(activeCat);
+  const term = askInput.value.trim().toLowerCase();
+  stage?.setFilter((cmd) => {
+    const catOk = !activeCat || cmd.cat === activeCat;
     if (!catOk) return false;
-    if (!q) return true;
-    return (
-      project.name.toLowerCase().includes(q) ||
-      project.client.toLowerCase().includes(q) ||
-      project.tags.join(' ').toLowerCase().includes(q) ||
-      project.desc.toLowerCase().includes(q)
-    );
+    if (!term) return true;
+    return cmd.c.toLowerCase().includes(term) || cmd.d.toLowerCase().includes(term) || cmd.cat.toLowerCase().includes(term);
   });
 }
 
@@ -197,15 +200,15 @@ function setScreen(name, on) {
 
 function syncScreens(value) {
   setScreen('intro', value < 0.06);
-  setScreen('statement', value >= 0.075 && value < 0.255);
-  setScreen('work', value >= 0.24 && value < 0.92);
-  setScreen('contact', value >= 0.9);
-  body.classList.toggle('is-contact', value >= 0.9);
+  setScreen('statement', value >= 0.075 && value < 0.225);
+  setScreen('work', value >= 0.228 && value < 0.885);
+  setScreen('contact', value >= 0.885);
+  body.classList.toggle('is-contact', value >= 0.885);
 
   progressBar.style.height = (value * 100).toFixed(2) + '%';
 
-  navLinks[0].classList.toggle('is-active', value >= 0.075 && value < 0.9);
-  navLinks[1].classList.toggle('is-active', value >= 0.9);
+  navLinks[0].classList.toggle('is-active', value >= 0.075 && value < 0.885);
+  navLinks[1].classList.toggle('is-active', value >= 0.885);
 }
 
 /* ---------- boot ---------- */
@@ -247,10 +250,16 @@ async function boot() {
   });
 
   const clockStart = performance.now();
+  const WORK_IN = 0.252;
+  const WORK_OUT = 0.865;
+  const ramp = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a)));
 
   function frame(now) {
     const time = (now - clockStart) / 1000;
     p = reduced ? targetP : p + (targetP - p) * 0.09;
+
+    const q = Math.min(1, ramp(p, WORK_IN, WORK_OUT));
+    const gate = ramp(p, 0.226, 0.262) * (1 - ramp(p, 0.846, 0.876));
 
     cx += (mx - cx) * 0.18;
     cy += (my - cy) * 0.18;
@@ -259,7 +268,7 @@ async function boot() {
     pointer.x = (mx / window.innerWidth) * 2 - 1;
     pointer.y = -(my / window.innerHeight) * 2 + 1;
 
-    pointerHover = stage.update(p, time, pointer, reduced);
+    pointerHover = stage.update(p, q, time, pointer, reduced, gate);
     cursor.classList.toggle('is-card', pointerHover >= 0);
 
     if (Math.abs(p - lastP) > 0.0005) {
@@ -274,7 +283,7 @@ async function boot() {
   syncScreens(p);
   window.__site = {
     stage,
-    projects: PROJECTS,
+    commands: COMMANDS,
     snap(value) {
       window.scrollTo({ top: value * maxScroll(), behavior: 'instant' });
       targetP = value;

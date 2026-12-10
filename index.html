@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Active Theory · Creative Digital Experiences</title>
-  <meta name="description" content="Founded in 2012. We blend story, art & technology as an in-house team of passionate makers." />
+  <title>BomberBot — Command Spine / v22</title>
+  <meta name="description" content="Ninety-plus commands across fifteen categories, strung along one rotating spine." />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -16,10 +16,12 @@
 <body>
   <div class="loader" id="loader">
     <svg class="loader-mark" viewBox="0 0 120 120" aria-hidden="true">
-      <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="1" opacity=".5"/>
-      <circle cx="60" cy="60" r="30" fill="none" stroke="currentColor" stroke-width="1"/>
-      <path d="M60 30 86 45v30L60 90 34 75V45Z" fill="none" stroke="currentColor" stroke-width="1"/>
-      <path d="M58 51 74 60l-3 9-22-2-5-3v-8l10-5Z" fill="currentColor" opacity=".85"/>
+      <g fill="none" stroke="currentColor" stroke-width="1.2">
+        <circle cx="60" cy="60" r="44" opacity=".45" />
+        <path d="M60 60 60 22M60 60 92 40M60 60 92 80M60 60 60 98M60 60 28 80M60 60 28 40" opacity=".8" />
+        <circle cx="60" cy="60" r="12" />
+      </g>
+      <circle cx="60" cy="60" r="4.5" fill="currentColor" />
     </svg>
     <div class="loader-count"><span id="loadNum">00</span></div>
     <div class="loader-line"><span id="loadBar"></span></div>
@@ -27,22 +29,24 @@
 
   <canvas id="stage" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
-  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-label">View</span></div>
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-label">Inspect</span></div>
 
   <header class="site-head">
-    <a class="brand" href="#" data-goto="top" aria-label="Active Theory, back to top">
+    <a class="brand" href="#" data-goto="top" aria-label="BomberBot, back to top">
       <svg viewBox="0 0 120 120" aria-hidden="true">
-        <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="2"/>
-        <path d="M60 30 86 45v30L60 90 34 75V45Z" fill="none" stroke="currentColor" stroke-width="2"/>
-        <path d="M58 51 74 60l-3 9-22-2-5-3v-8l10-5Z" fill="currentColor"/>
+        <g fill="none" stroke="currentColor" stroke-width="3">
+          <circle cx="60" cy="60" r="42" />
+          <path d="M60 60 60 20M60 60 94 40M60 60 94 80M60 60 60 100M60 60 26 80M60 60 26 40" />
+        </g>
+        <circle cx="60" cy="60" r="6" fill="currentColor" />
       </svg>
-      <span>Active Theory</span>
+      <span>BomberBot</span>
     </a>
 
     <nav class="pill" aria-label="Primary">
-      <a href="#work" data-goto="work">Work</a>
+      <a href="#commands" data-goto="work">Commands</a>
       <span class="pill-rule" aria-hidden="true"></span>
-      <a href="#contact" data-goto="contact">Contact</a>
+      <a href="#start" data-goto="contact">Start</a>
     </nav>
 
     <button class="sound" id="sound" aria-pressed="false">
@@ -53,93 +57,87 @@
 
   <main>
     <section class="screen intro is-on" data-at="intro" aria-label="Introduction">
-      <p class="mono scroll-hint"><span class="dot"></span>Scroll down</p>
+      <div class="intro-mark mono">BomberBot <span>v22</span></div>
+      <p class="mono scroll-hint"><span class="dot"></span>Scroll the spine</p>
     </section>
 
-    <section class="screen statement" data-at="statement" aria-label="Studio">
-      <p class="mono eyebrow">Creative digital studio</p>
-      <h1>Creative<br />Digital<br />Experiences</h1>
+    <section class="screen statement" data-at="statement" aria-label="About">
+      <p class="mono eyebrow">Discord self-bot suite — v22</p>
+      <h1>Ninety<br />Commands.<br />One Spine.</h1>
       <p class="body">
-        Founded in 2012. We blend story, art &amp; technology as an in-house team of
-        passionate makers. Our industry-leading web toolset consistently delivers
-        award-winning work through quality &amp; performance.
+        Presence spoofing, media generation, server tooling and a hundred small
+        automations. Fifteen categories, ninety-three commands, all wrapped
+        around a single rotating spine.
       </p>
       <div class="statement-foot mono">
-        <span>Los Angeles — Amsterdam</span>
-        <span>Est. 2012</span>
+        <span>15 categories</span>
+        <span>93 commands</span>
+        <span>v22</span>
       </div>
     </section>
 
-    <section class="screen work" data-at="work" aria-label="Selected work">
+    <section class="screen work" data-at="work" aria-label="Command index">
       <div class="work-head">
-        <span class="mono">Selected work</span>
-        <span class="mono work-count">14 projects — 2016 / 2026</span>
+        <span class="mono">Command index</span>
+        <span class="mono work-count">24 featured — 93 total</span>
       </div>
 
       <div class="filters">
-        <p class="mono">What are you looking for?</p>
-        <div class="filter-list" role="group" aria-label="Filter work">
-          <button class="filter" data-cat="Games"><span aria-hidden="true">→</span> Games</button>
-          <button class="filter" data-cat="Multiplayer"><span aria-hidden="true">→</span> Multiplayer</button>
-          <button class="filter" data-cat="XR / VR / AI"><span aria-hidden="true">→</span> XR / VR / AI</button>
-          <button class="filter" data-cat="Installations"><span aria-hidden="true">→</span> Installations</button>
-          <button class="filter" data-cat="Websites"><span aria-hidden="true">→</span> Websites</button>
-        </div>
+        <p class="mono">What do you want to run?</p>
+        <div class="filter-list" role="group" aria-label="Filter commands"></div>
         <label class="ask">
-          <span class="sr-only">Filter work by keyword</span>
-          <input id="ask" type="text" placeholder="Ask me anything…" autocomplete="off" maxlength="40" />
+          <span class="sr-only">Search commands</span>
+          <input id="ask" type="text" placeholder="Search commands…" autocomplete="off" maxlength="40" />
         </label>
       </div>
 
-      <p class="mono work-tip">Click a card to open the project</p>
+      <p class="mono work-tip">Click a card to inspect the command</p>
     </section>
 
-    <section class="screen contact" data-at="contact" aria-label="Contact">
+    <section class="screen contact" data-at="contact" aria-label="Get started">
       <div class="contact-top">
-        <p class="mono eyebrow">Start a conversation</p>
-        <h2>Have a project<br />in mind?</h2>
-        <a class="mail" href="mailto:hello@activetheory.net">hello@activetheory.net<span aria-hidden="true">↗</span></a>
+        <p class="mono eyebrow">Take it for a spin</p>
+        <h2>Ready to run<br />the stack?</h2>
+        <a class="mail" href="https://github.com/BeastToggled/Bomber-Bot-website" target="_blank" rel="noreferrer">github.com/BeastToggled<span aria-hidden="true">↗</span></a>
       </div>
 
       <div class="contact-grid">
         <div class="contact-block">
-          <span class="mono label">Offices</span>
-          <p>Los Angeles<br />Amsterdam</p>
+          <span class="mono label">The bot</span>
+          <p>BomberBot v22<br />Self-bot suite</p>
         </div>
         <div class="contact-block">
-          <span class="mono label">Follow</span>
+          <span class="mono label">Explore</span>
           <p class="links">
-            <a href="https://www.instagram.com/activetheory" target="_blank" rel="noreferrer">Instagram<span aria-hidden="true">↗</span></a>
-            <a href="https://www.linkedin.com/company/active-theory/" target="_blank" rel="noreferrer">LinkedIn<span aria-hidden="true">↗</span></a>
-            <a href="https://twitter.com/active_theory" target="_blank" rel="noreferrer">X<span aria-hidden="true">↗</span></a>
-            <a href="https://mailchi.mp/activetheory/newsletter" target="_blank" rel="noreferrer">Newsletter<span aria-hidden="true">↗</span></a>
+            <a href="#commands" data-goto="work">Command spine</a>
+            <a href="https://github.com/BeastToggled/Bomber-Bot-website" target="_blank" rel="noreferrer">Source<span aria-hidden="true">↗</span></a>
+            <a href="https://beasttoggled.dpdns.org" target="_blank" rel="noreferrer">Live site<span aria-hidden="true">↗</span></a>
           </p>
         </div>
         <div class="contact-block">
-          <span class="mono label">Say hello</span>
-          <p class="mono small">New business<br />Careers<br />Press</p>
+          <span class="mono label">Runs on</span>
+          <p class="mono small">Python<br />discord.py<br />self-bot</p>
         </div>
       </div>
 
       <div class="end-mark" aria-hidden="true">
-        <span class="fill">Active</span><span class="outline">Theory</span>
+        <span class="fill">BOMBER</span><span class="outline">BOT</span>
       </div>
 
       <footer class="end-foot mono">
-        <span>© 2026 Active Theory</span>
-        <a href="https://www.notion.so/Active-Theory-Privacy-Notice-dc343e6976e24c5e866be0ee64bf99eb" target="_blank" rel="noreferrer">Privacy notice</a>
+        <span>© 2026 BomberBot</span>
+        <a href="https://github.com/BeastToggled/Bomber-Bot-website" target="_blank" rel="noreferrer">GitHub</a>
         <button class="to-top" id="toTop">Back to top ↑</button>
       </footer>
     </section>
   </main>
 
   <div class="scroll-space" aria-hidden="true"></div>
-
   <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
 
   <div class="modal" id="modal" hidden>
     <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <button class="modal-close" id="modalClose" aria-label="Close project">✕</button>
+      <button class="modal-close" id="modalClose" aria-label="Close command">✕</button>
       <div class="modal-art"><canvas id="modalArt" width="960" height="600"></canvas></div>
       <div class="modal-copy">
         <span class="mono modal-client" id="modalClient"></span>
@@ -151,7 +149,7 @@
   </div>
 
   <div class="meta-bar mono" aria-hidden="true">
-    <span>AT — 2026</span>
+    <span>BOMBERBOT — V22</span>
     <span id="clock">--:--:--</span>
   </div>
 

@@ -99,76 +99,87 @@ export function roundRect(g, x, y, w, h, r) {
   g.closePath();
 }
 
-/* Card face: art + client + title + index. */
-export function cardTexture(project, index, total, createCanvas) {
+/* Card face: procedural art + slash command + category. */
+export function cardTexture(cmd, index, total, category, createCanvas) {
   const W = 1280;
   const H = 800;
   const cv = createCanvas();
   cv.width = W;
   cv.height = H;
   const g = cv.getContext('2d');
+  const seed = 7 + index * 13;
 
   g.save();
   roundRect(g, 0, 0, W, H, 46);
   g.clip();
-  drawArt(g, W, H, project.seed, project.palette);
+  drawArt(g, W, H, seed, [category.color, category.color, category.deep]);
 
-  // legibility shade toward the copy
-  const shade = g.createLinearGradient(0, 0, 0, H * 0.75);
-  shade.addColorStop(0, 'rgba(4,5,9,0.72)');
-  shade.addColorStop(0.42, 'rgba(4,5,9,0.2)');
-  shade.addColorStop(1, 'rgba(4,5,9,0)');
+  // legibility shade under the copy
+  const shade = g.createLinearGradient(0, H * 0.25, 0, H);
+  shade.addColorStop(0, 'rgba(4,5,9,0)');
+  shade.addColorStop(0.6, 'rgba(4,5,9,0.35)');
+  shade.addColorStop(1, 'rgba(4,5,9,0.85)');
   g.fillStyle = shade;
   g.fillRect(0, 0, W, H);
 
-  // inner border
-  g.strokeStyle = 'rgba(255,255,255,0.22)';
+  g.strokeStyle = 'rgba(255,255,255,0.2)';
   g.lineWidth = 2;
   roundRect(g, 1, 1, W - 2, H - 2, 45);
   g.stroke();
   g.restore();
 
-  const pad = 64;
+  const pad = 56;
   g.textBaseline = 'alphabetic';
 
-  // client
+  // category chip
   g.textAlign = 'left';
-  g.font = '400 22px "JetBrains Mono"';
-  g.fillStyle = 'rgba(255,255,255,0.78)';
-  g.fillText(project.client.toUpperCase(), pad, pad + 14);
-
-  // category right
-  g.textAlign = 'right';
-  g.fillStyle = 'rgba(255,255,255,0.55)';
-  g.fillText(project.tags[0].toUpperCase(), W - pad, pad + 14);
-
-  // title
-  g.textAlign = 'left';
-  g.fillStyle = '#ffffff';
-  g.font = '600 88px Archivo';
-  const words = project.name.toUpperCase().split(' ');
-  const lines = [];
-  let line = '';
-  for (const w of words) {
-    const test = line ? line + ' ' + w : w;
-    if (g.measureText(test).width > W - pad * 2 - 120 && line) {
-      lines.push(line);
-      line = w;
-    } else line = test;
-  }
-  if (line) lines.push(line);
-  const lh = 84;
-  let y = pad + 118;
-  lines.forEach((l) => {
-    g.fillText(l, pad, y);
-    y += lh;
-  });
+  g.font = '400 21px "JetBrains Mono"';
+  g.fillStyle = hexA(category.color, 0.95);
+  g.beginPath();
+  g.arc(pad + 6, pad + 8, 5, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = 'rgba(255,255,255,0.72)';
+  g.fillText(category.name.toUpperCase(), pad + 24, pad + 16);
 
   // index
   g.textAlign = 'right';
-  g.font = '400 20px "JetBrains Mono"';
-  g.fillStyle = 'rgba(255,255,255,0.72)';
-  g.fillText(`${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`, W - pad, H - pad - 6);
+  g.fillStyle = 'rgba(255,255,255,0.5)';
+  g.fillText(`${String(index + 1).padStart(2, '0')} / ${total}`, W - pad, pad + 16);
+
+  // slash command, shrunk to fit
+  g.textAlign = 'left';
+  g.fillStyle = '#ffffff';
+  const title = '/' + cmd.c;
+  let size = 112;
+  do {
+    g.font = `600 ${size}px Archivo`;
+    size -= 4;
+  } while (g.measureText(title).width > W - pad * 2 && size > 40);
+  g.fillText(title, pad, H - 168);
+
+  // description
+  g.font = '300 32px Archivo';
+  g.fillStyle = 'rgba(255,255,255,0.74)';
+  wrap(g, cmd.d, pad, H - 102, W - pad * 2 - 60, 40);
+
+  // footer rule
+  g.fillStyle = 'rgba(255,255,255,0.16)';
+  g.fillRect(pad, H - 40, W - pad * 2, 1);
 
   return cv;
+}
+
+function wrap(g, text, x, y, maxW, lh) {
+  const words = text.split(' ');
+  let line = '';
+  let ty = y;
+  for (const w of words) {
+    const test = line ? line + ' ' + w : w;
+    if (g.measureText(test).width > maxW && line) {
+      g.fillText(line, x, ty);
+      line = w;
+      ty += lh;
+    } else line = test;
+  }
+  if (line) g.fillText(line, x, ty);
 }

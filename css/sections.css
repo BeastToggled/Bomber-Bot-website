@@ -36,6 +36,16 @@
 /* ---------- intro ---------- */
 .intro { display: grid; place-items: end center; padding-bottom: 9vh; }
 
+.intro-mark {
+  position: absolute;
+  top: calc(var(--pad) + 68px);
+  left: var(--pad);
+  font-size: 9.5px;
+  letter-spacing: 0.24em;
+  color: var(--faint);
+}
+.intro-mark span { color: var(--dim); margin-left: 6px; }
+
 .scroll-hint {
   display: flex;
   align-items: center;
@@ -179,7 +189,7 @@ body.is-contact .meta-bar, body.is-contact .progress { opacity: 0; transition: o
   .contact { padding-top: 12vh; }
   .contact-top h2 { font-size: 12vw; }
   .contact-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
-  .end-mark { font-size: 17vw; gap: 0.18em; }
+  .end-mark { font-size: 13.2vw; gap: 0.14em; }
   .progress { display: none; }
   .meta-bar { font-size: 8px; }
   .work-head { top: 88px; }

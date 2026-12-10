@@ -1,7 +1,10 @@
 import * as THREE from '../vendor/three.module.js';
 import { cardTexture } from './art.js';
 
-/* Soft radial sprite used for card glow and ambient blooms. */
+export const SPACING = 3.55;
+export const RADIUS = 5.35;
+export const STEP = Math.PI / 6; // one card every 30 degrees
+
 export function glowTexture() {
   const cv = document.createElement('canvas');
   cv.width = cv.height = 256;
@@ -37,54 +40,50 @@ function sheenTexture() {
 }
 
 /**
- * Cards hang in a loose double column down the Z axis.
- * The camera travels through them as the page scrolls.
+ * A helix of command cards around a glowing spine. The whole group rotates as
+ * the page scrolls, so each card swings to the front when it reaches the
+ * camera.
  */
-export function createCards(scene, projects, glowTex) {
+export function createCards(spine, commands, categories, glowTex) {
   const geo = new THREE.PlaneGeometry(4.95, 3.09);
   const sheen = sheenTexture();
   const cards = [];
 
-  projects.forEach((project, i) => {
+  commands.forEach((cmd, i) => {
+    const category = categories.find((c) => c.name === cmd.cat) || categories[0];
+    const angle = i * STEP;
+
+    const group = new THREE.Group();
+    group.position.set(Math.sin(angle) * RADIUS, -i * SPACING, Math.cos(angle) * RADIUS);
+    group.rotation.y = angle;
+
     const tex = new THREE.CanvasTexture(
-      cardTexture(project, i, projects.length, () => document.createElement('canvas'))
+      cardTexture(cmd, i, commands.length, category, () => document.createElement('canvas'))
     );
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
 
-    const group = new THREE.Group();
-    const x = (i % 2 ? 1 : -1) * (2.55 + (i % 3) * 0.42);
-    const y = [0.85, -0.7, 0.1][i % 3];
-    const z = -54 - i * 11.6;
-    group.position.set(x, y, z);
-    group.rotation.set(0.025 * ((i % 3) - 1), -x * 0.05, (i % 2 ? 1 : -1) * 0.014);
-
     const mesh = new THREE.Mesh(
       geo,
-      new THREE.MeshBasicMaterial({
-        map: tex,
-        transparent: true,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-      })
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide })
     );
     mesh.userData.index = i;
-    mesh.renderOrder = 4;
+    mesh.renderOrder = 5;
     group.add(mesh);
 
     const glow = new THREE.Sprite(
       new THREE.SpriteMaterial({
         map: glowTex,
-        color: new THREE.Color(project.palette[0]),
+        color: new THREE.Color(category.color),
         transparent: true,
         opacity: 0.3,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       })
     );
-    glow.scale.set(6.6, 4.2, 1);
-    glow.position.z = -0.7;
-    glow.renderOrder = 3;
+    glow.scale.set(7.2, 4.6, 1);
+    glow.position.z = -0.55;
+    glow.renderOrder = 4;
     group.add(glow);
 
     const shine = new THREE.Mesh(
@@ -92,46 +91,62 @@ export function createCards(scene, projects, glowTex) {
       new THREE.MeshBasicMaterial({
         map: sheen,
         transparent: true,
-        opacity: 0.09,
+        opacity: 0.1,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       })
     );
     shine.position.z = 0.012;
-    shine.renderOrder = 5;
+    shine.renderOrder = 6;
     group.add(shine);
 
-    scene.add(group);
-    cards.push({ group, mesh, glow, baseY: y, baseX: x, index: i, hover: 0, match: true });
+    spine.add(group);
+    cards.push({
+      group,
+      mesh,
+      glow,
+      index: i,
+      angle,
+      hover: 0,
+      match: true,
+      baseScale: 1,
+      opacity: 1,
+    });
   });
 
   return cards;
 }
 
-export function updateCards(cards, camZ, time, hoverIndex, reduced, gate) {
-  for (const card of cards) {
-    const dz = camZ - card.group.position.z;
-    let a = gate;
-    if (dz < 7) a *= Math.max(0, (dz - 1.5) / 5.5);
-    if (dz > 32) a *= Math.max(0, (58 - dz) / 26);
-    a = Math.min(1, a);
+export function updateCards(cards, q, time, hoverIndex, reduced, gate) {
+  const total = cards.length;
+  const active = q * (total - 1);
+
+  cards.forEach((card) => {
+    const worldAngle = card.angle + card.group.parent.rotation.y;
+    const facing = Math.cos(worldAngle);
+    const faceFade = Math.max(0, Math.min(1, (facing + 0.02) / 0.42));
+
+    const dist = card.index - active;
+    const yFade = Math.max(0, 1 - Math.abs(dist) / 2.9);
+
+    let a = gate * Math.pow(faceFade, 0.55) * Math.pow(yFade, 0.45);
+    if (!card.match) a *= 0.08;
+    if (reduced) a = a > 0.5 ? 1 : a;
 
     const target = card.index === hoverIndex ? 1 : 0;
-    card.hover += (target - card.hover) * 0.12;
-
-    const s = (card.baseScale || 1) * (1 + card.hover * 0.035);
+    card.hover += (target - card.hover) * 0.1;
+    const s = card.baseScale * (1 + card.hover * 0.04);
     card.group.scale.setScalar(s);
-    if (!card.match) a *= 0.1;
 
     if (!reduced) {
-      card.group.position.y = card.baseY + Math.sin(time * 0.5 + card.index * 1.7) * 0.075;
-      card.group.rotation.z += (Math.sin(time * 0.3 + card.index) * 0.006 - card.group.rotation.z) * 0.02;
+      card.group.rotation.x = Math.sin(time * 0.4 + card.index) * 0.012;
     }
 
-    const gs = 1 + card.hover * 0.06;
-    card.mesh.material.opacity = a;
-    card.mesh.visible = a > 0.01;
-    card.glow.material.opacity = (0.22 + card.hover * 0.18) * a;
-    card.glow.scale.set(6.6 * gs, 4.2 * gs, 1);
-  }
+    card.opacity += (a - card.opacity) * 0.16;
+    const op = card.opacity;
+    card.mesh.material.opacity = op;
+    card.mesh.visible = op > 0.01;
+    card.glow.material.opacity = (0.24 + card.hover * 0.2) * op;
+    card.glow.scale.set(7.2 * s, 4.6 * s, 1);
+  });
 }
