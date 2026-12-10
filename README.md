@@ -1,12 +1,25 @@
 # BomberBot — Command Spine
 
-A dark WebGL microsite for the BomberBot v22.1 self-bot suite. Ninety-three
-commands across fifteen categories are strung along a rotating floral spine;
-scrolling turns the helix so each card swings to the front. All artwork is
-generated procedurally in the browser.
+A dark WebGL microsite for the BomberBot self-bot suite. Ninety-three commands
+across fifteen categories are strung along a rotating floral spine; scrolling
+turns the helix so each card swings to the front. All artwork is generated
+procedurally in the browser.
 
 The hero and the nav both jump to the download finale, which serves the latest
 self-bot build from `downloads/` as a zip.
+
+## Live version
+
+`js/version.js` reads this site's `/version.txt` and writes it into every
+`[data-version]` node, the page title and the download filename. A scheduled
+GitHub Action (`.github/workflows/sync-version.yml`) is what keeps
+`version.txt` in sync with the selfbot's own source of truth:
+`BeastToggled/BomberBot` on branch `Self`. The Action reads that private file
+using the repository secret `BOMBERBOT_VERSION_TOKEN` and commits the result
+once an hour (or on manual dispatch).
+
+No GitHub credential is shipped to visitors. If the same-origin read fails,
+the site falls back to `FALLBACK_VERSION` (`v22`).
 
 ## Run
 
@@ -23,10 +36,13 @@ Then open <http://localhost:8080>.
 
 ```
 index.html
+version.txt         mirror of BomberBot@Self version.txt (written by Actions)
+.github/workflows/  sync-version.yml — hourly version sync
 css/base.css        reset, fonts, loader, cursor, progress
 css/ui.css          header, nav pill, filter panel, command modal
 css/sections.css    hero, statement, work HUD, download/contact finale
 js/main.js          boot, scroll mapping, scroll tween, download, UI wiring
+js/version.js       reads version.txt, applies to [data-version]
 js/scene.js         renderer, camera, bokeh shader, spine rail, stage
 js/cards.js         helix card placement, glow, hover/pass-through animation
 js/flora.js         procedural flowers, hero bloom, petals, pollen
@@ -35,7 +51,7 @@ js/data.js          commands, categories, contact copy (from commands/help.py)
 js/audio.js         generative ambient pad (WebAudio, off by default)
 vendor/three.module.js
 assets/fonts/       Archivo (display) + JetBrains Mono (labels)
-downloads/          BomberBot.v22.1.Self.zip (the shipped build)
+downloads/          BomberBot.Self.zip (the shipped build)
 ```
 
 ## How it works
@@ -57,11 +73,21 @@ downloads/          BomberBot.v22.1.Self.zip (the shipped build)
 
 ## Shipping a new build
 
-1. Replace `website/downloads/BomberBot.v22.1.Self.zip` with the new zip.
-2. Bump the version everywhere: `index.html` (title, intro mark, statement,
-   download copy, meta bar), `js/main.js` modal tag, `js/data.js` comment.
+1. Replace `website/downloads/BomberBot.Self.zip` with the new zip.
+2. Bump `version.txt` in `BeastToggled/BomberBot@Self`. The next Action run
+   copies it here; the site picks it up automatically (five-minute client
+   cache). No site edits needed.
 3. Commit and push; GitHub Pages serves the new file at
-   `downloads/BomberBot.v22.1.Self.zip`.
+   `downloads/BomberBot.Self.zip`.
+
+## Version secret
+
+`BOMBERBOT_VERSION_TOKEN` is a fine-grained token with **Contents: Read** on
+`BeastToggled/BomberBot` only. Set or rotate it with:
+
+```sh
+gh secret set BOMBERBOT_VERSION_TOKEN -R BeastToggled/Bomber-Bot-website
+```
 
 ## Editing
 
