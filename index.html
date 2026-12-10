@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>BOMBER BOT — Command Spine / v22</title>
+  <meta name="description" content="BomberBot v22 — a Discord self-bot suite. Scroll the command spine or open the full index." />
+  <meta name="theme-color" content="#05060a" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scrim top" aria-hidden="true"></div>
+  <div class="scrim bottom" aria-hidden="true"></div>
+
+  <!-- ───────────────────────── header ───────────────────────── -->
+  <header class="hud-top">
+    <a class="brand" href="#" data-action="top" aria-label="BomberBot home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="19" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M13 10c0-2 1.4-4 3-4s3 2 3 4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M21 9l4-4M23.6 9.4l3.4-1.6M21.4 6.6l1.4-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="13" cy="17" r="1.2" fill="currentColor"/>
+      </svg>
+      <span class="brand-word">BOMBER<span class="thin">BOT</span></span>
+      <span class="brand-ver">v22</span>
+    </a>
+
+    <div class="hud-right">
+      <nav class="hud-nav" aria-label="Primary">
+        <button data-action="index">Index</button>
+        <button data-action="stats">System</button>
+        <button data-action="about">About</button>
+      </nav>
+
+      <div class="hud-status">
+        <span class="pulse"></span>
+        <span>online</span>
+        <span class="sep">/</span>
+        <span id="clock">--:--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ───────────────────────── hero ───────────────────────── -->
+  <section class="hero" id="hero" aria-label="Intro">
+    <div class="hero-side" aria-hidden="true">
+      <span>SELFBOT / AUTOMATION</span>
+      <span class="rule"></span>
+      <span>53.3498° N — 6.2603° W</span>
+    </div>
+
+    <p class="eyebrow hero-eyebrow"><span class="dot"></span> Discord self-bot suite — build v22</p>
+
+    <h1 class="hero-title">
+      <span class="line solid">BOMBER</span>
+      <span class="line outline">BOT</span>
+    </h1>
+
+    <div class="hero-foot">
+      <p class="hero-copy">
+        Ninety-plus commands. Fifteen categories. One spine.<br />
+        Scroll to travel the stack, or open the index.
+      </p>
+      <button class="cta" data-action="enter">
+        <span>Enter the spine</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      </button>
+    </div>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>SELFBOT CONTROL</span><span>·</span><span>IMAGE GENERATION</span><span>·</span><span>VOICE LAG</span><span>·</span><span>SNIPER</span><span>·</span><span>CLOUD STORAGE</span><span>·</span><span>VALORANT</span><span>·</span>
+        <span>SELFBOT CONTROL</span><span>·</span><span>IMAGE GENERATION</span><span>·</span><span>VOICE LAG</span><span>·</span><span>SNIPER</span><span>·</span><span>CLOUD STORAGE</span><span>·</span><span>VALORANT</span><span>·</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────── spine readout ─────────────────────── -->
+  <aside class="spine-hud" id="spineHud" aria-live="polite">
+    <div class="meta-row">
+      <span class="meta-index" id="cmdIndex">01 / 24</span>
+      <span class="meta-cat" id="cmdCat">Selfbot Control</span>
+    </div>
+    <h2 class="meta-name" id="cmdName">/presence</h2>
+    <p class="meta-desc" id="cmdDesc">Spoof any of 25,000+ games. Rich presence, premade presets, full control.</p>
+    <div class="meta-bar"><span id="cmdBar"></span></div>
+  </aside>
+
+  <div class="rail" aria-hidden="true">
+    <span class="rail-label">00</span>
+    <div class="rail-line"><span class="rail-fill" id="railFill"></span></div>
+    <span class="rail-label">end</span>
+  </div>
+
+  <div class="scroll-hint" aria-hidden="true">
+    <span>scroll</span>
+    <span class="hint-line"></span>
+  </div>
+
+  <!-- ───────────────────────── outro ───────────────────────── -->
+  <section class="outro" id="outro">
+    <div class="outro-inner">
+      <p class="eyebrow"><span class="dot"></span> End of spine</p>
+      <h2 class="outro-title">ALL SIGNAL.<br /><span class="outline">NO NOISE.</span></h2>
+      <p class="outro-copy">
+        BomberBot v22 runs the full stack — selfbot control, media, search,
+        voice, finance and a small armory of party tricks.
+      </p>
+      <div class="stats">
+        <div class="stat"><span class="stat-num" id="statCommands">00</span><span class="stat-label">Commands</span></div>
+        <div class="stat"><span class="stat-num" id="statGroups">00</span><span class="stat-label">Categories</span></div>
+        <div class="stat"><span class="stat-num">22</span><span class="stat-label">Build</span></div>
+      </div>
+      <div class="outro-actions">
+        <button class="cta solid-cta" data-action="index"><span>Open full index</span><span class="arrow">→</span></button>
+        <button class="ghost-btn" data-action="top">Back to top ↑</button>
+      </div>
+      <p class="fine">BOMBERBOT IS A SELF-BOT SUITE. USE IT ON ACCOUNTS AND SERVERS YOU CONTROL.</p>
+    </div>
+
+    <div class="outro-logo" aria-hidden="true">
+      <div class="logo-rule"><span></span><em>SELFBOT SUITE</em><span></span></div>
+      <div class="logo-word">
+        <span class="fill">BOMBER</span><span class="outline-soft">BOT</span>
+      </div>
+      <div class="logo-meta">
+        <span>V22</span>
+        <i></i>
+        <span>93 COMMANDS</span>
+        <i></i>
+        <span>15 CATEGORIES</span>
+        <i></i>
+        <span>BUILT FOR DISCORD</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── loader ───────────────────────── -->
+  <div class="loader" id="loader">
+    <div class="loader-center">
+      <div class="loader-mark">B<span class="outline">B</span></div>
+      <p class="loader-sub">Initializing command spine</p>
+      <div class="loader-bar"><span id="loaderFill"></span></div>
+    </div>
+    <div class="loader-meta">
+      <span>BOMBERBOT / V22</span>
+      <span id="loaderPct">0%</span>
+    </div>
+  </div>
+
+  <!-- ───────────────────────── index overlay ───────────────────────── -->
+  <div class="index-overlay" id="indexOverlay" role="dialog" aria-modal="true" aria-label="Command index" hidden>
+    <div class="index-shell">
+      <header class="index-head">
+        <div>
+          <p class="eyebrow">BomberBot / v22</p>
+          <h2>Command index</h2>
+        </div>
+        <button class="close-btn" data-action="close-index" aria-label="Close index">ESC <span>✕</span></button>
+      </header>
+
+      <div class="index-tools">
+        <input id="indexSearch" type="text" placeholder="Filter commands…" autocomplete="off" spellcheck="false" aria-label="Filter commands" />
+        <span class="index-count" id="indexCount">0 results</span>
+      </div>
+
+      <div class="index-scroll">
+        <div class="index-grid" id="indexGrid"></div>
+      </div>
+
+      <footer class="index-foot">
+        <span>Click a cyan-marked command to fly to its spine node</span>
+        <span id="indexTotal"></span>
+      </footer>
+    </div>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"><span id="cursorLabel">open</span></span></div>
+
+  <div class="scroll-space" id="scrollSpace" aria-hidden="true"></div>
+
+  <script>
+    // If the module can't load (e.g. opened via file://), fail soft.
+    window.__bootFallback = function () {
+      var l = document.getElementById('loader');
+      if (l) l.classList.add('done');
+      document.body.classList.remove('locked');
+      document.body.classList.add('no-webgl');
+      var n = document.createElement('p');
+      n.className = 'no-webgl-note';
+      n.textContent = 'Serve this folder over HTTP to load the 3D spine — see README.md';
+      document.body.appendChild(n);
+    };
+  </script>
+  <script type="module" src="js/app.js" onerror="window.__bootFallback()"></script>
+</body>
+</html>
